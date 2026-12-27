@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>拙政园 · 苏州园林漫游</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div id="load" role="status" aria-live="polite">
+  <img src="/pond-entry.jpg" width="1536" height="864" alt="" fetchpriority="high">
+  <div class="loading-title">拙政园</div>
+  <div class="loading-step">
+    <div aria-hidden="true"></div>
+    <span>载入园林</span>
+    <button type="button" hidden>重新载入</button>
+  </div>
+</div>
+<canvas id="garden" aria-label="拙政园三维漫游"></canvas>
+<div id="hud">
+  <header>
+    <h1>拙政园<span>苏州</span></h1>
+    <div id="place"><i data-icon="pin"></i><span>东北街</span><b></b><span>入口</span></div>
+    <div id="route" role="group" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 19-8-4-8 4Z"/></svg>
+      <span></span>
+      <button id="endWalk" class="close" aria-label="结束指路" title="结束指路" data-icon="close"></button>
+    </div>
+  </header>
+  <button id="map" aria-label="展开园林导览图" title="园林导览图（M）">
+    <canvas id="mini"></canvas>
+    <span class="north">北</span><i data-icon="expand"></i>
+  </button>
+  <button id="mapScale" aria-label="放大小地图" title="放大小地图" aria-controls="mini">＋</button>
+  <article id="story" aria-live="polite" hidden>
+    <button class="close" aria-label="收起典故" data-icon="close"></button>
+    <h2></h2><p></p>
+  </article>
+  <div id="hints">
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>移动</div>
+    <div><i data-icon="mouse"></i>拖动视角</div>
+    <div><kbd>Shift</kbd>快走</div>
+    <div class="detail-hint"><kbd>Z</kbd>细看</div>
+  </div>
+  <div id="joystick" aria-label="拖动摇杆行走"><span></span></div>
+  <nav aria-label="漫游控制">
+    <div id="climate">
+      <button id="weather" aria-expanded="false" aria-controls="modes" title="切换时辰与天气"></button>
+      <section id="modes" hidden></section>
+    </div>
+    <button id="sound" aria-label="开启环境声" title="开启环境声" data-icon="mute" aria-pressed="false"></button>
+    <button id="full" aria-label="全屏" title="全屏（F）" data-icon="full"></button>
+    <button id="help" aria-label="漫游帮助" title="漫游帮助（H）" data-icon="help"></button>
+  </nav>
+  <button id="magnification" aria-label="恢复正常视野" title="恢复正常视野（Esc）" hidden>
+    <span></span><i data-icon="close"></i>
+  </button>
+  <output id="fps" hidden></output>
+  <div id="dot" hidden></div>
+  <div id="toast" role="status" hidden></div>
+</div>
+<dialog id="atlas" aria-labelledby="atlas-title">
+  <div class="topline">
+    <h2 id="atlas-title" tabindex="-1" autofocus>园林导览图</h2>
+    <div id="travel" role="group" aria-label="前往方式">
+      <button id="directWay" aria-pressed="true">直达</button>
+      <button id="walkWay" aria-pressed="false">步行</button>
+    </div>
+    <button class="close" data-icon="close" aria-label="关闭导览图"></button>
+  </div>
+  <div class="atlas-work">
+    <div class="atlas-board">
+      <div class="atlas-body" tabindex="0" role="group" aria-label="园林地图，可拖动和双指缩放，也可使用方向键和加减键">
+        <canvas id="large"></canvas><span class="north">北</span>
+      </div>
+      <div class="map-tools" role="group" aria-label="地图视野">
+        <button id="mapOut" aria-label="缩小地图">−</button>
+        <button id="mapIn" aria-label="放大地图">＋</button>
+        <button id="mapAll">全园</button>
+        <button id="mapHere">我的位置</button>
+        <button id="mapTrail" hidden>全程</button>
+      </div>
+    </div>
+    <section id="directory" aria-label="分区选景">
+      <div id="areas" role="group" aria-label="筛选园区"></div>
+      <div id="siteList"></div>
+    </section>
+  </div>
+  <footer>
+    <span id="atlasNote">点选景名直达</span>
+    <button id="routeOnly" hidden aria-pressed="false" aria-controls="large">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+      <span>只看路线</span>
+    </button>
+    <button id="bridgeHome">去曲桥</button>
+    <button id="home"><i data-icon="home"></i>回到入口</button>
+  </footer>
+</dialog>
+<dialog id="instructions" aria-labelledby="help-title">
+  <div class="topline"><h2 id="help-title">漫游指南</h2><button class="close" data-icon="close" aria-label="关闭帮助"></button></div>
+  <p>从东北街入园，经兰雪堂、芙蓉榭到中园。过小飞虹，循西廊穿月洞门入西园。回到中园，可沿曲桥上山岛，或从梧竹幽居返回东园。导览图可查东、南两处出口。</p>
+  <dl>
+    <dt>移动与快走</dt><dd>W A S D　·　按住 Shift</dd>
+    <dt class="pace-label">漫步看景</dt><dd><button id="pace" role="switch" aria-checked="false" aria-label="慢行" aria-keyshortcuts="C"><i aria-hidden="true"></i>慢行<span>按 C 切换</span></button></dd>
+    <dt>转动视角</dt><dd>拖动画面或按 ← →</dd>
+    <dt>细看景物</dt><dd>按住 Z 或滚动滚轮，Esc 复原</dd>
+    <dt>锁定鼠标</dt><dd>双击画面　·　Esc 释放</dd>
+    <dt>触屏漫游</dt><dd>摇杆行走，单指环视，双指缩放</dd>
+    <dt>导览图与帮助</dt><dd>M　·　H。图上可拖动、滚轮或双指缩放，按园区选景。</dd>
+    <dt>步行指路</dt><dd>导览图选步行，再点景名。转到箭头朝上，沿红线走。选直达可前往观景点。</dd>
+    <dt>全屏与帧率</dt><dd>F　·　P</dd>
+    <dt>隐藏或显示界面</dt><dd>V　·　Esc 恢复</dd>
+  </dl>
+  <footer><button id="monitor">显示帧率</button><button id="reset">回到入口</button></footer>
+</dialog>
+<script>
+  const fallback=()=>{
+    if(document.body.classList.contains('ready'))return
+    const layer=document.querySelector('#load')
+    const retry=layer.querySelector('button')
+    layer.querySelector('span').textContent='未能载入园林，请检查网络与 WebGL 2 支持'
+    layer.classList.add('failed')
+    retry.hidden=false
+    retry.onclick=()=>location.reload()
+  }
+  addEventListener('error',fallback)
+  addEventListener('unhandledrejection',fallback)
+</script>
+<script type="module" src="/src/main.js" onerror="fallback()"></script>
+</body>
+</html>

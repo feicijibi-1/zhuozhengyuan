@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.blend binary
+*.glb binary
+*.volume binary
+*.splat binary
+*.hdr binary
+*.webp binary
+*.jpg binary
+public/** -text

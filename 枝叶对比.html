@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#162f2c">
+<title>拙政园 · 枝叶细看</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light;
+    --paper:#f6f3ea;
+    --ink:#193b34;
+    --lake:#1b4d42;
+    --gilt:#e5c27f;
+    --song:"Songti SC", SimSun, "Noto Serif CJK SC", "Source Han Serif SC", serif;
+    --rail:clamp(216px,18vw,284px);
+    --bar:clamp(48px,6.7dvh,72px);
+    --foot:clamp(42px,6dvh,58px);
+    font:15px/1.55 "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  * { box-sizing:border-box }
+  body,h1,p { margin:0 }
+  body {
+    color:var(--ink);
+    background:var(--paper);
+    display:grid;
+    grid-template-columns:var(--rail) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr);
+    height:100vh;
+    height:100dvh;
+    overflow:hidden;
+  }
+  [hidden] { display:none !important }
+  button {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:inherit;
+    font:inherit;
+    background:none;
+    border:0;
+    padding:0;
+    gap:7px;
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  button:focus-visible, [role=slider]:focus-visible { outline:3px solid #dfaf58; outline-offset:-3px }
+  svg {
+    display:block;
+    width:19px;
+    height:19px;
+    stroke:currentColor;
+    stroke-width:1.65;
+    stroke-linejoin:round;
+    stroke-linecap:round;
+    fill:none;
+    flex-shrink:0;
+  }
+  header {
+    display:flex;
+    gap:14px;
+    align-items:center;
+    padding:clamp(18px,3.5vh,44px) 0 clamp(16px,3vh,32px);
+    margin:0 9%;
+    border-bottom:1px solid #23483c2c;
+  }
+  header svg { width:54px;height:54px;stroke-width:1.5 }
+  h1 {
+    font:600 clamp(23px,1.9vw,29px)/1.3 var(--song);
+    letter-spacing:.105em;
+    white-space:nowrap;
+  }
+  header p { color:#56695c;letter-spacing:.31em;font-size:13px;margin-bottom:2px }
+  nav {
+    padding:clamp(13px,2.4vh,30px) 6.5%;
+    overflow:auto;
+    display:grid;
+    align-content:start;
+    gap:clamp(3px,.64dvh,8px);
+    scrollbar-width:thin;
+  }
+  nav button {
+    width:100%;
+    justify-content:flex-start;
+    font:600 clamp(15px,1.18vw,19px)/1.4 var(--song);
+    letter-spacing:.035em;
+    white-space:nowrap;
+    padding:clamp(5px,.76vh,9px);
+    gap:clamp(10px,1vw,16px);
+    border-radius:5px;
+  }
+  nav button:hover { background:#dee6d9 }
+  nav button[aria-pressed=true] { color:#fffaf0; background:var(--lake) }
+  .thumb {
+    flex:0 0 auto;
+    width:clamp(54px,min(5vw,9dvh),76px);
+    aspect-ratio:1.32;
+    border-radius:3px;
+    overflow:hidden;
+    background:#bfc9bc;
+  }
+  .thumb img { width:100%;height:100%;object-fit:cover;transform:scale(1.44);display:block }
+  nav button[aria-pressed=true] .thumb { outline:1px solid #f1d090b3 }
+  main {
+    grid-area:1 / 2 / 3 / 3;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:var(--paper);
+    background:#162f2c;
+    min-width:0;
+  }
+  #viewer {
+    width:min(100%,calc((100dvh - var(--bar) - var(--foot)) * 8 / 5));
+    min-width:0;
+  }
+  .toolbar,footer {
+    display:flex;
+    align-items:center;
+    gap:20px;
+    padding:0 clamp(16px,2vw,30px);
+  }
+  .toolbar { height:var(--bar) }
+  #scene {
+    margin-right:auto;
+    font:600 clamp(18px,1.42vw,23px)/1.4 var(--song);
+    letter-spacing:.085em;
+  }
+  .toolbar button,footer button { min-height:40px;font-size:14px;color:#e8eee4 }
+  .toolbar button:hover,footer button:hover { color:var(--gilt) }
+  #stage {
+    --split:50%;
+    position:relative;
+    overflow:hidden;
+    aspect-ratio:8 / 5;
+    background:#29463e;
+    cursor:ew-resize;
+    touch-action:pan-y pinch-zoom;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #stage img { position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none }
+  #left { clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+  #line {
+    pointer-events:none;
+    position:absolute;
+    inset:0 auto 0 var(--split);
+    width:2px;
+    transform:translateX(-50%);
+    box-shadow:0 0 5px #122723a6;
+    background:#fff9e7;
+  }
+  #knob {
+    position:absolute;
+    top:66%;
+    left:clamp(23px,var(--split),100% - 23px);
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+    display:grid;
+    place-items:center;
+    width:44px;
+    aspect-ratio:1;
+    border:2px solid #fff9e7;
+    background:#19443de6;
+    border-radius:50%;
+    box-shadow:0 2px 8px #071f1955;
+  }
+  #knob svg { width:29px;height:29px;stroke-width:1.7 }
+  #stage:active #knob, #stage:focus-visible #knob { background:#0f2d27;color:var(--gilt) }
+  #stage.single :is(#knob,#line) { visibility:hidden }
+  #stage:focus-visible { outline-color:var(--gilt) }
+  #notice {
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    text-align:center;
+    padding:1rem;
+    background:#183b34;
+  }
+  footer { height:var(--foot);justify-content:space-between }
+  footer p { color:#b9cfc4;font-size:13px;white-space:nowrap }
+  kbd { font:16px/1 sans-serif;color:#f1e9d2 }
+  footer button { gap:9px;white-space:nowrap }
+  footer button[aria-pressed=true] { color:var(--gilt) }
+  footer button::before {
+    content:"";
+    width:7px;
+    height:7px;
+    transform:rotate(45deg);
+    background:#b8d0c2;
+  }
+  footer button[data-phase=after]::before { background:var(--gilt) }
+  #rightLabel::before { order:1 }
+  .short { display:none }
+  body.wide main { position:fixed;inset:0;z-index:3;grid-area:auto }
+  body.wide :is(nav,header) { visibility:hidden }
+  body.wide #viewer { width:min(100%,calc(100dvh * 8 / 5));position:relative }
+  body.wide :is(.toolbar,footer) {
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:1;
+    background:#112e28e8;
+    border:1px solid #f9f5df66;
+    border-radius:30px;
+    height:42px;
+    padding:0 16px;
+    gap:17px;
+    white-space:nowrap;
+  }
+  body.wide .toolbar { top:2% }
+  body.wide footer { bottom:2% }
+  body.wide :is(#hint,#scene) { display:none }
+  @media(max-height:660px) and (orientation:landscape){
+    :root { --rail:170px;--bar:40px;--foot:35px }
+    header { padding:12px 0;gap:10px }
+    header svg { width:38px;height:38px }
+    header p { display:none }
+    h1 { font-size:21px }
+    nav { gap:3px;padding:8px 5% }
+    nav button { font-size:14px;padding:5px 6px;min-height:35px;gap:8px }
+    .thumb { width:42px }
+    footer button { min-height:32px }
+    footer p { font-size:12px }
+  }
+  @media(max-height:450px) and (orientation:landscape){
+    :root { --rail:142px }
+    header { padding:8px 0;gap:7px }
+    header svg { width:28px;height:28px }
+    h1 { font-size:17px }
+    nav { gap:0;padding:3px }
+    nav button { font-size:13px;gap:6px;padding:5px;min-height:36px }
+    .thumb { width:34px }
+  }
+  @media(orientation:portrait){
+    :root { --bar:54px;--foot:46px }
+    body { display:flex;flex-direction:column;overflow:auto;height:auto;min-height:100dvh }
+    header { margin:0;padding:15px 5%;gap:10px;border:0 }
+    header h1 { font-size:22px;letter-spacing:.07em }
+    header svg { width:40px;height:40px }
+    header div { display:flex;align-items:center;gap:12px }
+    header p { font:600 22px var(--song);letter-spacing:.07em;margin:0;padding-right:12px;border-right:1px solid #23483c35 }
+    main { flex:none }
+    #viewer { width:100% }
+    nav {
+      order:2;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px 4px;
+      padding:20px 3% max(20px,env(safe-area-inset-bottom));
+      overflow:visible;
+    }
+    nav button { flex-direction:column;gap:7px;padding:6px 4px 8px;font-size:clamp(13px,3vw,17px);letter-spacing:0 }
+    .thumb { width:100%;aspect-ratio:1.2 }
+    body.wide { height:100dvh;overflow:hidden }
+  }
+  @media(max-width:860px), (pointer:coarse), (max-height:500px){
+    .long { display:none }
+    .short { display:inline }
+    .toolbar,footer { padding:0 13px;gap:12px }
+    #scene { font-size:17px;letter-spacing:.04em }
+    .toolbar button,footer button { font-size:13px;gap:5px }
+    .toolbar button { min-width:38px }
+    #knob { width:36px;left:clamp(19px,var(--split),100% - 19px) }
+    #knob svg { width:23px;height:23px }
+    footer p { font-size:12px }
+  }
+  @media(max-width:620px) and (orientation:portrait) {
+    #expand { display:none }
+    nav { grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 5px }
+    nav button { font-size:15px;gap:5px }
+    .thumb { aspect-ratio:1.54 }
+    nav button:first-child { flex-direction:row;grid-column:1 / -1;gap:12px;padding:7px }
+    nav button:first-child .thumb { width:62px;aspect-ratio:1.86 }
+    .toolbar { gap:15px }
+  }
+  @media(max-width:370px){
+    .toolbar,footer { padding:0 8px;gap:7px }
+    .toolbar svg { width:16px }
+    nav button { font-size:13px }
+    #scene { font-size:16px }
+  }
+  @media(max-width:640px) and (orientation:landscape) {
+    .toolbar,footer { gap:6px;padding:0 6px }
+    #scene { font-size:15px }
+    .toolbar svg { display:none }
+    .toolbar button { min-width:34px }
+  }
+#enter { color:var(--gilt); text-decoration:none; border:1px solid #e5c27f99; border-radius:5px; font:14px/2.2 "Microsoft YaHei",sans-serif; padding:0 .85em; white-space:nowrap }
+#enter:hover,#enter:focus-visible { background:var(--gilt); color:var(--ink) }
+@media(max-width:620px){#enter {font-size:13px; padding:0 .55em} .toolbar {gap:9px}}
+@media(max-width:360px){.toolbar svg{display:none}}
+</style>
+<header>
+  <svg aria-hidden="true" viewBox="0 0 60 60">
+    <path d="M6 23Q25 24 30 7Q35 24 54 23L50 27H10ZM30 4V8M30 8Q29 21 19 25M30 8Q31 21 41 25M12 30H48M15 27V44M45 27V44M21 28V44M39 28V44M12 44H48M8 47H52M5 51H22M28 51H54M17 55H39M11 38H21M39 38H49"/>
+    <path d="M7 28C-2 38 6 48 11 50M7 19C11 8 19 5 24 5M36 5Q47 7 53 19M53 28Q60 39 50 49"/>
+  </svg>
+  <div><p>拙政园</p><h1>枝叶细看</h1></div>
+</header>
+<nav aria-label="选择景点"></nav>
+<main>
+  <div id="viewer">
+    <div class="toolbar">
+      <div id="scene" aria-live="polite"></div>
+      <a id="enter" href="./" title="从画面所在位置开始漫游">从此入园</a>
+      <button id="swap" aria-pressed="false" title="交换左右画面">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H21L16 2M21 17H3L8 22"/></svg>换边
+      </button>
+      <button id="center" title="分隔线回到中间">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V22M2 12H8L5 9M8 12L5 15M22 12H16L19 9M16 12L19 15"/></svg>居中
+      </button>
+      <button id="expand" aria-pressed="false" title="收起景点栏">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3V9M15 3H21V9M9 21H3V15M15 21H21V15"/></svg><span>大图</span>
+      </button>
+    </div>
+    <div id="stage" role="slider" tabindex="0" aria-label="左右画面分隔线" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-describedby="hint">
+      <img id="right" alt="" draggable="false">
+      <img id="left" alt="" draggable="false">
+      <span id="line"></span>
+      <span id="knob"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 10L5 16L11 22M21 10L27 16L21 22M16 6V26"/></svg></span>
+      <p id="notice" hidden></p>
+    </div>
+    <footer>
+      <button id="leftLabel"></button>
+      <p id="hint">
+        <span class="long">左右拖动对比，点版本看全图，按 <kbd>↑</kbd> <kbd>↓</kbd> 换景</span>
+        <span class="short">左右拖动看变化</span>
+      </p>
+      <button id="rightLabel"></button>
+    </footer>
+  </div>
+</main>
+<script>
+  const scenes = [["curtain","柳下望楼"],["near","垂柳叶脉"],["willow","岛边垂枝"],["sun","林间透光"],["shrub","墙下灌木"],["shrubside","侧看新梢"],["tips","竹梢仰观"],["bamboo","东岸竹影"],["pad","曲桥荷叶"],["pond","贴水浮叶"]]
+  const nav = document.querySelector('nav')
+  const byId = id => document.getElementById(id)
+  const stage = byId('stage'), left = byId('left'), right = byId('right')
+  const first = byId('leftLabel'), last = byId('rightLabel')
+  const swap = byId('swap'), expand = byId('expand'), notice = byId('notice')
+  let active = 0, split = 50, flipped = false, pointer = null, version = 0
+  const path = (index, old) => (old ? 'screens/leaf19before/' : 'screens/leaf19after/') + scenes[index][0] + '.jpg'
+  function setSplit(percent) {
+    split = Math.round(Math.min(100, Math.max(0,percent)) * 10) / 10
+    stage.style.setProperty('--split',split + '%')
+    stage.classList.toggle('single',split===0 || split===100)
+    stage.setAttribute('aria-valuenow',split)
+    stage.setAttribute('aria-valuetext',first.textContent + '占 ' + split + '%')
+    first.setAttribute('aria-pressed',String(split === 100))
+    last.setAttribute('aria-pressed',String(split === 0))
+  }
+  function show(index) {
+    active = index
+    byId('enter').href=(location.protocol==='file:'?'拙政园漫游-叶影版.html':'./')+'?view=leaf-'+scenes[index][0]
+    const token = ++version
+    notice.hidden = true
+    const name = scenes[active][1]
+    byId('scene').textContent = name
+    document.title = name + ' · 拙政园枝叶细看'
+    Array.from(nav.children).forEach((item,i) => item.setAttribute('aria-pressed',String(i===active)))
+    for (const [image,label,old] of [[left,first,!flipped],[right,last,flipped]]) {
+      label.dataset.phase = old ? 'before' : 'after'
+      label.textContent = old ? '荷风版' : '叶影版'
+      label.title = '单独查看' + label.textContent + '画面，再点恢复对比'
+      image.alt = name + label.textContent
+      const file = path(index,old)
+      image.onerror = () => {
+        if (token !== version) return
+        notice.textContent = '找不到 ' + file + '，请将截图目录与对比页放在一起。'
+        notice.hidden = false
+      }
+      image.src = file
+    }
+    setSplit(split)
+  }
+  scenes.forEach(([,name],i) => {
+    const btn = document.createElement('button')
+    const tile = document.createElement('span'), img = new Image()
+    img.src = path(i,false)
+    img.alt = ''
+    img.draggable = false
+    tile.className = 'thumb'
+    tile.append(img)
+    btn.append(tile,name)
+    btn.onclick = () => show(i)
+    nav.append(btn)
+  })
+  first.onclick = () => setSplit(split === 100 ? 50 : 100)
+  last.onclick = () => setSplit(split === 0 ? 50 : 0)
+  byId('center').onclick = () => setSplit(50)
+  swap.onclick = () => {
+    flipped = !flipped
+    swap.setAttribute('aria-pressed',String(flipped))
+    show(active)
+  }
+  function large(on) {
+    document.body.classList.toggle('wide',on)
+    expand.setAttribute('aria-pressed',String(on))
+    expand.title = on ? '恢复景点栏' : '收起景点栏'
+    expand.querySelector('span').textContent = on ? '收起' : '大图'
+    expand.querySelector('path').setAttribute('d',on ? 'M3 9H9V3M21 9H15V3M3 15H9V21M21 15H15V21' : 'M9 3H3V9M15 3H21V9M9 21H3V15M15 21H21V15')
+  }
+  expand.onclick = () => large(!document.body.classList.contains('wide'))
+  window.addEventListener('resize',() => { if (innerWidth <= 620) large(false) })
+  function drag(e) {
+    if (e.pointerId !== pointer) return
+    const bounds = stage.getBoundingClientRect()
+    setSplit((e.clientX - bounds.left) / bounds.width * 100)
+  }
+  stage.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return
+    pointer = e.pointerId
+    stage.setPointerCapture(pointer)
+    stage.focus({preventScroll:true})
+    drag(e)
+  }
+  stage.onpointermove = drag
+  stage.onlostpointercapture = () => { pointer = null }
+  stage.ondblclick = () => setSplit(50)
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    const stride = e.shiftKey ? 10 : 2
+    if (e.key === 'ArrowLeft') setSplit(split - stride)
+    else if (e.key === 'ArrowRight') setSplit(split + stride)
+    else if (e.key === 'Home') setSplit(0)
+    else if (e.key === 'End') setSplit(100)
+    else if (e.key === 'Escape') large(false)
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      show((active + (e.key === 'ArrowUp' ? -1 : 1) + scenes.length) % scenes.length)
+      if (!document.body.classList.contains('wide')) nav.children[active].scrollIntoView({block:'nearest'})
+    } else return
+    e.preventDefault()
+  })
+  show(0)
+</script>
+</html>

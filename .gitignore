@@ -1,0 +1,22 @@
+node_modules/
+dist/
+*.log
+__pycache__/
+*.py[cod]
+*.blend[0-9]*
+.env
+.env.*
+!.env.example
+
+# Keep only the matched camera pairs used by the comparison page.
+/screens/*
+!/screens/gardenBook21/
+!/screens/gardenBook22/
+/screens/gardenBook2[12]/*
+!/screens/gardenBook2[12]/*.jpg
+!/screens/gardenBook2[12]/report.json
+
+# Self-contained builds, local recordings and historical bundles.
+/拙政园漫游*.html
+/*.zip
+/*.mp4

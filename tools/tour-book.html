@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f2e9">
+<link rel="icon" href="data:,">
+<title>拙政园 · 同景对照</title>
+<style>
+/* titleFont */
+:root{--ink:#162e29;--muted:#617068;--red:#9f3825;--rule:#d5d6c7;--sheet:#f6f4eb;
+  color-scheme:light;font:15px/1.6 'Microsoft YaHei','PingFang SC',sans-serif;color:var(--ink);background:var(--sheet)}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button{padding:0;border:none;background:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+svg{stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px}
+main{width:min(94vw,max(880px,calc((100svh - 248px) * 16 / 9)),1800px);margin:auto;padding-bottom:12px}
+header,header a,header div,figcaption,.sequence,.nav{display:flex;align-items:center}
+header{height:74px;justify-content:space-between}
+h1{font:39px/1 Title,serif;letter-spacing:.035em}
+.series{margin-left:18px;padding-left:18px;border-left:1px solid #a3ab9f;font-size:15px;letter-spacing:.26em}
+header a{gap:12px;padding:9px 19px;background:#214138;color:#fffef2;letter-spacing:.12em;font-size:14px;border-radius:3px}
+header a:hover{background:#31584b}
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#20342e;isolation:isolate;--position:40%;touch-action:pan-y}
+.stage img{display:block;position:absolute;width:100%;height:100%;inset:0;user-select:none;object-fit:cover;pointer-events:none}
+#past{clip-path:inset(0 calc(100% - var(--position)) 0 0)}
+.tag{position:absolute;top:20px;left:20px;color:#fffdf3;background:#101d18b5;padding:5px 12px 5px 14px;font-size:13px;letter-spacing:.15em;border-radius:2px;pointer-events:none}
+.right{left:auto;right:20px;color:#f8f5e6;background:#203e35ed}
+#seam{position:absolute;top:0;bottom:0;left:var(--position);transform:translateX(-50%);width:2px;background:#fffef2;box-shadow:0 0 6px #0007;pointer-events:none}
+#seam span{position:absolute;display:grid;place-items:center;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;
+  color:var(--ink);background:#faf8ef;box-shadow:0 2px 14px #18241a66}
+#seam svg{width:28px;height:28px}
+#reveal{position:absolute;inset:0;opacity:0;cursor:ew-resize;width:100%;height:100%;margin:0;touch-action:pan-y}
+#reveal:focus-visible+#seam span{outline:4px solid #dba655;outline-offset:3px}
+.stage:has(#reveal:focus-visible){outline:2px solid #80422b;outline-offset:3px}
+figcaption{min-height:86px;gap:23px;padding:12px 0;border-bottom:1px solid var(--rule)}
+#zone{font-size:12px;color:#fff8ea;padding:5px 6px;letter-spacing:.15em;writing-mode:vertical-rl;background:var(--red);line-height:1}
+h2{font:600 27px/1.36 'Songti SC',STSong,SimSun,serif;letter-spacing:.06em;white-space:nowrap;margin-left:-11px}
+#detail{color:#48554e;font-size:14px;margin:2px 18px 0 0}
+.nav{margin-left:auto;gap:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nav button{width:38px;height:38px;border-radius:50%;border:1px solid #adb5a9;display:grid;place-items:center}
+.nav button:hover{background:var(--ink);color:var(--sheet)}
+#number{letter-spacing:.08em;font:16px Georgia,serif}
+.rail{position:relative;display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#b6bcae transparent;padding:12px 0 7px}
+.rail button{flex:0 0 max(calc((100% - 105px)/16),56px);position:relative;padding:3px;border:1px solid transparent;border-radius:1px}
+.rail button:focus-visible{outline-offset:-1px}
+.rail img{display:block;width:100%;aspect-ratio:1.52;object-fit:cover;filter:saturate(.65);opacity:.77}
+.rail button[aria-current=true]{border-color:var(--red)}
+.rail button[aria-current=true] img,.rail button:hover img{opacity:1;filter:none}
+footer{color:var(--muted);font-size:12px;display:flex;gap:12px;justify-content:space-between}
+footer button{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1000px){
+  main{width:94vw}header{height:68px}
+  figcaption{flex-wrap:wrap;gap:10px 20px;padding:14px 1px 16px}
+  #detail{order:4;flex-basis:100%;margin:0}
+  .rail{padding-top:15px}
+  .rail button{flex:0 0 83px}
+}
+@media(max-width:600px){
+  main{width:100%}header,figcaption,footer{margin:0 4vw}
+  header{height:65px}h1{font-size:29px}.series{font-size:12px;letter-spacing:.12em;margin-left:10px;padding-left:10px}
+  header a{font-size:12px;gap:5px;padding:8px 10px;letter-spacing:.04em}header svg{width:16px;height:16px}
+  #seam span{width:36px;height:36px}#seam svg{width:22px;height:22px}
+  .tag{top:10px;left:10px;font-size:11px;padding:4px 8px}.right{left:auto;right:10px}
+  h2{font-size:22px;white-space:normal;max-width:calc(100% - 46px)}
+  figcaption{gap:12px 20px;padding:18px 0 15px}.nav{gap:8px}.nav button{width:34px;height:34px}
+  #number{font-size:13px}#detail{font-size:14px;line-height:1.85}
+  .rail{padding:12px 3vw;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+  .rail button{min-width:0}.rail img{aspect-ratio:1.8}
+  footer{flex-wrap:wrap;gap:3px}
+}
+@media(max-width:380px){h2{font-size:19px}.nav{gap:5px}.nav button{width:30px;height:30px}#number{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.rail img,.nav button,header a{transition:opacity .2s,filter .2s,background-color .2s,color .2s}}
+</style></head><body>
+<main>
+<header>
+  <div><h1>拙政园</h1><span class="series">同景对照</span></div>
+  <a id="walk">进入此景<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</header>
+<figure>
+  <div class="stage" id="stage">
+    <img id="current" alt="光庭版"><img id="past" alt="三园版">
+    <span class="tag" id="first">三园版</span><span id="last" class="tag right">光庭版</span>
+    <input type="range" id="reveal" min="0" max="100" step=".1" value="40" aria-label="左右移动查看两个版本" aria-describedby="usage">
+    <div id="seam" aria-hidden="true"><span><svg viewBox="0 0 28 28"><path d="m9 9-5 5 5 5m10-10 5 5-5 5"/></svg></span></div>
+  </div>
+  <figcaption aria-live="polite">
+    <span id="zone"></span><h2 id="title"></h2>
+    <p id="detail"></p>
+    <div class="nav">
+      <button id="prev" aria-label="上一景"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button>
+      <span id="number"></span>
+      <button id="next" aria-label="下一景"><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button>
+    </div>
+  </figcaption>
+</figure>
+<nav aria-label="选择景点" id="rail" class="rail"></nav>
+<footer><span id="usage">拖动白线看变化，点击缩略图换景。<button id="reset">重置分界线</button></span>
+<span>两个版本均为同机位三维实机画面</span></footer>
+</main>
+<script>
+const sceneList=/*data*/[]
+const $=id=>document.getElementById(id)
+const num=i=>String(i).padStart(2,'0')
+let index=-1
+const home=location.protocol==='file:'?'./拙政园漫游-光庭版.html':'./'
+const buttons=sceneList.map(({title,after},i)=>{
+  const b=document.createElement('button')
+  b.title=title
+  b.setAttribute('aria-label',num(i+1)+' '+title)
+  const img=document.createElement('img')
+  img.alt=''
+  img.src=after
+  b.append(img)
+  b.onclick=()=>show(i)
+  $('rail').append(b)
+  return b
+})
+function show(i){
+  index=(i+buttons.length)%buttons.length
+  const {key,zone,title,detail,after,before}=sceneList[index]
+  $('current').src=after
+  $('past').src=before
+  $('current').alt=title+'光庭版'
+  $('past').alt=title+'三园版'
+  $('zone').textContent=zone
+  $('title').textContent=title
+  $('detail').textContent=detail
+  $('number').textContent=num(index+1)+' / '+num(buttons.length)
+  $('walk').href=home+'?view=scene-'+key
+  buttons.forEach((b,j)=>b.setAttribute('aria-current',String(j===index)))
+  const rail=$('rail'),button=buttons[index]
+  if(rail.scrollWidth>rail.clientWidth)rail.scrollLeft=button.offsetLeft-(rail.clientWidth-button.offsetWidth)/2
+  if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)
+}
+const slide=$('reveal')
+function split(){
+  const value=+slide.value
+  $('stage').style.setProperty('--position',value+'%')
+  $('first').hidden=value<20
+  $('last').hidden=value>80
+  slide.setAttribute('aria-valuetext','三园版 '+value+'%，光庭版 '+Math.round((100-value)*10)/10+'%')
+}
+slide.oninput=split
+slide.onkeydown=e=>{
+  if(['ArrowRight','ArrowLeft'].includes(e.key)){
+    e.preventDefault()
+    slide.value=+slide.value+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?10:2)
+    split()
+  }
+}
+$('reset').onclick=()=>{slide.value=40;split()}
+$('prev').onclick=()=>show(index-1)
+$('next').onclick=()=>show(index+1)
+document.addEventListener('keydown',e=>{
+  if(e.target===slide||e.metaKey||e.altKey||e.ctrlKey)return
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault()
+    show(index+(e.key==='ArrowLeft'?-1:1))
+  }
+})
+function openHash(){
+  const i=sceneList.findIndex(s=>s.key===location.hash.slice(1))
+  show(i<0?0:i)
+}
+window.addEventListener('hashchange',openHash)
+split()
+openHash()
+</script>
+</body></html>
