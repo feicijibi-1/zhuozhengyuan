@@ -92,8 +92,9 @@ function roofDetail(scene,roofs) {
 }
 
 export function architecture(scene,world,{trim,roofs,columns,summerhouse}) {
-  const silk=new T.MeshStandardMaterial({color:0xd94226,emissive:0xff4b18,emissiveIntensity:.1,roughness:.71})
-  const silkScreen=new T.MeshStandardMaterial({color:0xeab875,emissive:0xff8e35,roughness:.79})
+  // Deeper silk crimson (avoid plastic orange-red glow in daylight).
+  const silk=new T.MeshStandardMaterial({color:0xa82a1a,emissive:0xd93814,emissiveIntensity:.075,roughness:.76})
+  const silkScreen=new T.MeshStandardMaterial({color:0xe2b270,emissive:0xf28732,roughness:.85})
   const materials=new Map([[lightShell,silk],[panelShell,silkScreen]])
   const relief=bracketCarving()
   materials.set(relief,new T.MeshStandardMaterial({vertexColors:true,roughness:.69}))

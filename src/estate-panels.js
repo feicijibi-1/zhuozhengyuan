@@ -5,9 +5,10 @@ import * as T from 'three'
 const wide=['panorama','bamboo','ginkgo']
 const apron=['garden','landscape','flower','orchid']
 const tints={
-  clear:[.388,.511,.501,.188],
-  shell:[.815,.739,.586,.36],
-  jade:[.074,.459,.305,.437]
+  clear:[.46,.52,.51,.175],
+  shell:[.82,.76,.62,.36],
+  // Muted antique bottle-green glass (not neon emerald) for Liuting Pavilion.
+  jade:[.17,.33,.27,.38]
 }
 
 function region(label,a,b,aspect){
@@ -47,7 +48,31 @@ export async function loadPanels(){
     texture.colorSpace=T.SRGBColorSpace
     texture.anisotropy=8
     relief=new T.MeshStandardMaterial({name:'屏门与夹堂板',map:texture,bumpMap:texture,
-      bumpScale:.274,roughness:.585,metalness:.029})
+      bumpScale:.31,roughness:.52,metalness:.035})
+    // Add subtle hand-rubbed lacquer sheen and per-bay colour variation so
+    // repeated carved aprons do not look stamped from one flat template.
+    relief.customProgramCacheKey=()=>'garden:lacquer-relief-v1'
+    relief.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 vReliefWorld;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvReliefWorld=(modelMatrix*vec4(transformed,1.)).xyz;'
+      )
+      shader.fragmentShader='varying vec3 vReliefWorld;\n'+shader.fragmentShader.replace(
+        '#include <roughnessmap_fragment>',`
+        #include <roughnessmap_fragment>
+        {
+          float baySeed=fract(sin(dot(floor(vReliefWorld.xz*1.6+.5),vec2(12.9898,78.233)))*43758.5453);
+          float grainVar=sin(vReliefWorld.x*7.1+vReliefWorld.y*11.3+baySeed*6.28318)*.04;
+          // Deepen carved recesses slightly for stronger relief AO.
+          float lumR=dot(sampledDiffuseColor.rgb,vec3(.299,.587,.114));
+          float recessAO=mix(.74,1.06,smoothstep(.10,.46,lumR));
+          diffuseColor.rgb*=recessAO*(.94+.12*baySeed+grainVar);
+          // Raised lacquer areas hold a warmer satin sheen than dark recesses.
+          roughnessFactor=clamp(roughnessFactor-smoothstep(.28,.55,lumR)*.14+.05*(baySeed-.5),.30,.78);
+        }
+        `
+      )
+    }
   }
   return {panes,relief}
 }

@@ -107,8 +107,8 @@ vec3 reconstructAir(float z){
 vec3 airlight(vec3 color,float depth){
   vec3 radiance=reconstructAir(depth);
   float wet=rainLevel;
-  float aerosol=min(.48,radiance.b*(.021+.095*wet+.034*sunrise));
-  vec3 haze=mix(vec3(.28,.334,.379),vec3(.029,.043,.075),nightLevel);
+  float aerosol=min(.45,radiance.b*(.012+.092*wet+.032*sunrise));
+  vec3 haze=mix(vec3(.26,.34,.42),vec3(.027,.041,.072),nightLevel);
   haze=mix(haze,vec3(.632,.606,.532),.84*sunrise);
   vec3 beam=mix(vec3(1.,.858,.635),vec3(1.,.806,.478),sunrise);
   vec3 shine=mix(beam,vec3(.978,.531,.258),sunset)*radiance.r*(.064+.067*sunrise+.056*sunset);

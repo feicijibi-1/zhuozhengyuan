@@ -104,7 +104,7 @@ void main(){
     weights+=w;
   }
   float avg=exp2(meter/weights);
-  float boost=clamp(log2(.111/max(.005,avg))*.662,0.,2.62);
+  float boost=clamp(log2(.122/max(.005,avg))*.67,0.,2.72);
   boost*=1.-.956*dusk;
   float last=texture2D(previous,vec2(.5)).r*3.;
   float rate=boost<last?4.7:1.87;
@@ -212,16 +212,17 @@ void main(){
   vec2 lens=st-.5;
   rgb*=1.095-.248*dot(lens,lens);
   float lum=dot(rgb,vec3(.2126,.7152,.0722));
-  // Warm direct light, cooler shadow fill. Reduce saturation in the bright
-  // part of the curve so the plaster remains neutral on the sunlit side.
-  rgb=mix(vec3(lum),rgb,1.048-.139*smoothstep(.24,.84,lum));
-  rgb*=mix(vec3(1.025,1.009,1.03),vec3(1.013,1.,.963),smoothstep(.035,.38,lum));
+  // Subtle filmic warmth in sunlit stone/plaster, cooler sky-lit shadow fill.
+  rgb=mix(vec3(lum),rgb,1.06-.14*smoothstep(.26,.85,lum));
+  rgb*=mix(vec3(1.005,1.008,1.045),vec3(1.022,1.002,.955),smoothstep(.03,.36,lum));
   rgb=max(rgb,vec3(0.));
+  // Gently anchor deep shadows for crisp sunlit/shaded photographic contrast
+  // without crushing interior timber details.
   float daylight=(1.-nightLevel)*(1.-rainLevel*.76);
-  rgb*=mix(.89+.152*smoothstep(0.,.163,lum),.871+.225*smoothstep(.002,.195,lum),daylight);
-  vec3 highlight=max(rgb-vec3(.51),vec3(0.));
-  rgb=min(rgb,vec3(.51))+.49*(1.-exp(-highlight/.49));
-  rgb+=vec3(.00148,.00172,.00197);
+  rgb*=mix(.88+.16*smoothstep(0.,.16,lum),.84+.24*smoothstep(.002,.18,lum),daylight);
+  vec3 highlight=max(rgb-vec3(.53),vec3(0.));
+  rgb=min(rgb,vec3(.53))+.47*(1.-exp(-highlight/.47));
+  rgb+=vec3(.0011,.00135,.00165);
   gl_FragColor=vec4(rgb,1.);
   #include <colorspace_fragment>
 }`

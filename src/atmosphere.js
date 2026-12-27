@@ -401,8 +401,8 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
   sun.shadow.mapSize.set(shadowSize,shadowSize)
   Object.assign(sun.shadow.camera,{left:-71,right:71,top:68,bottom:-68,near:5,far:190})
   sun.shadow.camera.updateProjectionMatrix()
-  sun.shadow.normalBias=.025
-  sun.shadow.bias=-.00010
+  sun.shadow.normalBias=.038
+  sun.shadow.bias=-.00018
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate=false
@@ -529,22 +529,24 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
     const morning=u.morning.value,evening=u.evening.value
     const low=(c,first,last)=>c.lerp(new T.Color(first),morning).lerp(new T.Color(last),evening)
     const tint=(c,day,wet,dark,storm)=>c.set(day).lerp(new T.Color(wet),r).lerp(new T.Color(dark).lerp(new T.Color(storm),r),n)
-    tint(mist.color,0xd8e7e8,0xb7c9cd,0x203855,0x233348)
+    tint(mist.color,0xc8dce6,0xb7c9cd,0x1d3450,0x213146)
     low(mist.color,0xf3e9d6,0xe2baa3)
     u.horizon.value.copy(mist.color)
-    tint(u.zenith.value,0x68a9d1,0x76858f,0x091934,0x102038)
-    tint(wu.waterColor.value,0x46583c,0x3d5351,0x10314a,0x182f3b)
-    low(wu.waterColor.value,0x485b40,0x3c4b39)
-    mist.density=.0041+.0209*r+.0048*n+.0062*morning+.0038*evening
-    tint(hemi.color,0xe3edff,0xcedeee,0x799bdc,0x7691b6)
-    tint(hemi.groundColor,0xb5c2ad,0xa7afb8,0x8c7490,0x6e7183)
+    tint(u.zenith.value,0x589bc8,0x76858f,0x091934,0x102038)
+    tint(wu.waterColor.value,0x3d5136,0x3a504e,0x0f2d45,0x162c38)
+    low(wu.waterColor.value,0x45583d,0x3a4937)
+    // Clearer Jiangnan afternoon air so midground trees (25–50 m) keep crisp
+    // depth contrast instead of washing into milky green-grey haze.
+    mist.density=.0024+.0195*r+.0046*n+.0054*morning+.0036*evening
+    tint(hemi.color,0xd8e8ff,0xcedeee,0x7698d8,0x748fb4)
+    tint(hemi.groundColor,0xaeb9a4,0xa5adb6,0x856f89,0x6a6e7f)
     low(hemi.color,0xdaf1ff,0xbecbff)
     low(hemi.groundColor,0xcab79a,0xae8978)
-    hemi.intensity=(1.08+.58*r)*(1.-.31*n-.025*morning-.20*evening)
-    scene.environmentIntensity=(.517-.082*r)*(1.-.92*n-.24*morning-.56*evening)
-    tint(sun.color,0xffeed5,0xe2edff,0x8bbafa,0x8bb1da)
-    low(sun.color,0xffd491,0xffa15c)
-    sun.intensity=(3.92-.70*morning-.91*evening)*(1.-.84*r)*(1.-.72*n)*u.clearSun.value
+    hemi.intensity=(0.94+.56*r)*(1.-.31*n-.03*morning-.20*evening)
+    scene.environmentIntensity=(.46-.075*r)*(1.-.92*n-.24*morning-.56*evening)
+    tint(sun.color,0xffebd0,0xe2edff,0x8bbafa,0x8bb1da)
+    low(sun.color,0xffd088,0xff9e56)
+    sun.intensity=(4.35-.72*morning-.92*evening)*(1.-.84*r)*(1.-.72*n)*u.clearSun.value
     lamps.forEach(mat=>mat.emissiveIntensity= .068+2.55*n+.15*r+.54*evening)
   }
   light()
