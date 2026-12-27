@@ -540,12 +540,13 @@ class Tree:
         self.stem_id+=1
         lod=self.lod
         sides=((19,10,6,4),(11,6,4,3),(6,4,3,3))[lod][rank]
-        samples=3 if lod==0 and rank<=1 else 2 if lod==1 and rank==0 else 1
+        # Extra spline subdivision on curved Pine trunks/limbs eliminates faceted elbows.
+        samples=4 if self.pine and lod==0 and rank<=1 else 3 if lod==0 and rank<=1 else 3 if self.pine and lod==1 and rank==0 else 2 if lod==1 and rank==0 else 1
         nodes=catmull(geometry,samples)
         if lod==1 and rank==1 and geometry[0][2]>1.2:
             # Round the elbows overhead without changing a single span
             # of the lower, walkable envelope on the young side leaders.
-            nodes=[p for j,p in enumerate(catmull(geometry,2)) if not j%2 or p.z>4.18]
+            nodes=[p for j,p in enumerate(catmull(geometry,3 if self.pine else 2)) if not j%2 or p.z>4.18]
         if lod==2 and len(nodes)>3:
             nodes=nodes[:1]+nodes[1:-1:2]+nodes[-1:]
         curve=[(v.to_3d(),max(.001,v[3])) for v in nodes]
@@ -602,21 +603,23 @@ class Tree:
         return [p for p,_ in curve]
 
     def roots(self,r):
-        for i in range(9):
-            a=tau*i/9+self.r(-.16,.16)
-            d=self.r(1.96,3.9)*r
-            base=point(V((0,0,0)),a,r*.27,self.r(.22,.48))
-            mid=point(V((0,0,0)),a,r*1.13,.095)
-            foot=point(V((0,0,0)),a+self.r(-.31,.31),d*.71,self.r(.007,.093))
-            toe=a+self.r(-.29,.29)
-            turn=point(V((0,0,0)),toe,d*.91,-.15)
+        # Smooth, soil-hugging buttress roots that taper gradually into turf
+        # instead of arching above the ground like rigid claws.
+        for i in range(7):
+            a=tau*i/7+self.r(-.24,.24)
+            d=self.r(1.55,2.75)*r
+            base=point(V((0,0,0)),a,r*.28,self.r(.18,.34))
+            mid=point(V((0,0,0)),a+self.r(-.08,.08),r*.82,self.r(.035,.075))
+            foot=point(V((0,0,0)),a+self.r(-.18,.18),d*.62,self.r(-.04,.012))
+            toe=a+self.r(-.22,.22)
+            turn=point(V((0,0,0)),toe,d*.88,-.18)
             # Roots on the narrow bank of the creek continue into the bed,
             # below the water line even for the smaller courtyard specimens.
             end=point(V((0,0,0)),toe,d,-1.05)
             if self.lod<2:
-                leader=self.tube([(*base,r*.49),(*mid,r*.46),(*foot,r*.24),(*turn,.065),(*end,.014)],1)
+                leader=self.tube([(*base,r*.44),(*mid,r*.39),(*foot,r*.23),(*turn,.085),(*end,.024)],1)
                 if not self.lod:
-                    self.heel.append((leader[6],toe))
+                    self.heel.append((leader[min(6,len(leader)-1)],toe))
 
     def wound(self,position,azimuth,size):
         """Roll a lip of old bark around an exposed, contracting cut."""

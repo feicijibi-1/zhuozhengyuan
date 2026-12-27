@@ -1,0 +1,64 @@
+# 真实感视觉审计 (REALISM_AUDIT)
+
+- **基线版本**: 光庭版 `8276801`
+- **基准截图**: `screens/baseline_r10h_day/` (48 张 1600×900)、`baseline_r10h_{dawn,dusk,rain,storm}/` (各 8 张 1280×720)
+- **实景参考依据**: 苏州市园林和绿化管理局官方资料、UNESCO 世界文化遗产资料、地方志（远香堂/荷风四面亭/香洲/小飞虹/见山楼/梧竹幽居/卅六鸳鸯馆/兰雪堂/缀云峰/听雨轩/东园草坪比例、粉墙黛瓦栗壳色体系、太湖石瘦皱漏透审美与四时植物配置）
+
+## 10 大核心视觉缺陷逐项诊断
+
+1. **哪些地方最像游戏？**
+   - `ridge.jpg` 中右侧古松树干出现明显的**半透明/Alpha 溶解点阵噪点（dither speckles）**，破坏真实树干实体感（严重 Bug 级问题！）。
+   - `bananaNear.jpg` 近看芭蕉叶存在规则网格斜纹/阶梯状法线波纹与亮黄绿塑料光泽。
+   - `meadow22.jpg`、`lawnBack.jpg` 东园草坡是大片均匀平滑绿毯，缺层次、枯叶、微起伏与植被群落过渡。
+   - `westGlass.jpg` 留听阁绿色玻璃饱和度偏高且略显玩具塑料膜感，缺少古琉璃/旧平板玻璃的微浊与真实反射层次。
+2. **哪些材质最假？**
+   - **太湖石**（`stonework.jpg`, `hallwater.jpg`, `eastbend.jpg`）：光滑灰泥/橡皮泥块，缺少锐利溶蚀棱面、层理折面、深腔暗部与暖灰石灰岩风化色泽。
+   - **芭蕉叶**（`bananaNear.jpg`, `banana.jpg`, `rearLeaves.jpg`）：亮黄绿高饱和、枯边橙黄渐变偏人工喷漆感。
+   - **东园草坪**（`meadow22.jpg`, `lawnBack.jpg`）：均匀程序化平铺绿毯。
+   - **石桌石凳**（`bench22.jpg`）：大理石纹理对比偏花、像贴图包裹的圆柱体，缺石面颗粒风化与苔痕。
+   - **花窗绿色玻璃**（`westGlass.jpg`）：过于荧光翡翠绿，反光弱。
+3. **哪些树从远处看仍像纸片？**
+   - `meadow22.jpg`、`eastbend.jpg`、`dawnbridge.jpg` 中远景乔木树冠外缘偏平碎，缺乏大团块球体感明暗（macro canopy normal volume）与树冠内部深 AO。
+   - `ridge.jpg` 树根爪状结构过分规则张开且像“套在草地上的硬壳”，与土地过渡不够自然。
+4. **哪些建筑比例不正确？**
+   - `loftSide.jpg` 浮翠阁翼角起翘尖角略显陡直尖锐（略像“尖角刺天”），苏州园林翼角应更舒展流畅。
+   - `entryCourtyard.jpg` 正门双检票台占比偏大、过于崭新对称。
+   - `redbridge.jpg`、`dawnbridge.jpg`、`isle22.jpg`、`fan22.jpg`、`furongRound.jpg` 整体比例与实景接近，表现良好。
+5. **哪些空间过于开阔、整齐或空旷？**
+   - `meadow22.jpg`、`lawnBack.jpg` 东园草坡大面积开阔空旷，缺乏苏州园林“平冈远山、松林竹坞、移步换景”的柔和遮挡与景深层次。
+   - `laneShops.jpg` 东北街地面过于空旷干净，缺乏街巷生活气息与自然磨损。
+6. **哪些地方缺乏接触阴影？**
+   - `bench22.jpg` 石凳/石桌底缘、树脚根际接触暗部偏弱。
+   - `lanPost.jpg` 台基石与草地接缝处缺少贴地深暗缝隙与杂草落叶过渡。
+   - `entryCourtyard.jpg`、`rearRain.jpg` 石板铺地墙脚处接地 AO 可进一步扎实。
+7. **哪些地方重复感最明显？**
+   - `rearRain.jpg` 门扇裙板花卉雕刻逐扇完全复制。
+   - `loftSide.jpg`、`entryCourtyard.jpg` 室内外方形青石板颜色与亮度过于整齐均一。
+   - `westGate22.jpg` 粉墙上 `limeField` 斑驳噪点呈相似尺度的云团分布。
+8. **哪些构件缺乏真实结构？**
+   - `westGate22.jpg` 别有洞天墙面顶部“小青瓦屋檐阴影”在斜阳下呈现出明显的锯齿状像素阴影（shadow map aliasing/acne）。
+   - `ridge.jpg` 树皮裂纹深度与断枝细节不足，大枝转折偏折线化。
+   - `redbridge.jpg` 牌匾两侧红灯笼材质略偏均亮橙红塑料感，缺乏丝绸/灯纸透光纹理与灯骨轮廓。
+9. **哪些颜色过于饱和？**
+   - `westGlass.jpg` 留听阁绿色玻璃（偏荧光青绿）。
+   - `bananaNear.jpg`、`banana.jpg` 芭蕉叶（偏亮黄绿）。
+   - `redbridge.jpg` 红灯笼（偏鲜艳橘红）。
+   - 晴昼下部分白粉墙/雾气整体略偏灰绿（`FogExp2(0xeaf2e9)`），削弱蓝天暖阳冷影的自然清透感。
+10. **哪些细节与拙政园实际场景不符？**
+    - 东园大草坡实际植物群落更自然饱满，包含松林、竹丛与低矮灌木层次；本场景中景雾气过白（`FogExp2 .0165`），导致 25–50m 即明显发灰发白，远不像晴朗江南午后的通透空气。
+    - 晴昼 `hallwater.jpg`/`dawnbridge.jpg` 暗部（深檐、树冠内）偏平发灰，缺少实景阳光强烈的明暗反差。
+
+## 问题优先级排序（视觉影响 × 出现频率 × 修复收益 / 性能成本）
+
+| 优先级 | 问题 | 根因定位 | 计划阶段 |
+| --- | --- | --- | --- |
+| P0 | 晴昼中景发白发灰、缺明暗反差与冷暖色温分离 | `FogExp2(0xeaf2e9,.0165)` 过浓且色偏灰绿 + Tone Mapping/雾效耦合 | 阶段四（可在阶段二先协同止血验证） |
+| P0 | `ridge.jpg` 树干 Alpha 溶解点阵噪点 + 树冠纸片感/缺体积 AO | `src/tree-assets.js` (`dissolveBranches` + `windMaterial`) | 阶段二 |
+| P0 | 太湖石“橡皮泥块”感 | `tools/limestone.py` / `src/rock-detail.js` | 阶段五 |
+| P1 | 芭蕉叶亮黄绿与规则斜纹波纹 | `src/plantain.js` / `src/leaf-surface.js` | 阶段二 |
+| P1 | 东园草坡平滑绿毯 & 树脚/石凳缺过渡 | `src/terrain.js` / `src/paving.js` / `src/groundcover.js` | 阶段二 + 七 |
+| P1 | 留听阁荧光绿玻璃 & 红灯笼塑料感 | `src/patina.js` / `src/lanterns.js` | 阶段三 |
+| P1 | 墙面云斑噪点与压瓦阴影锯齿（`westGate22.jpg`） | `src/lime.js` + shadow bias/filter | 阶段三 + 四 |
+| P2 | 门扇裙板雕花重复、青石板过于整齐 | `src/paving-pixels.js` / `src/timber-age.js` / `src/estate-carving.js` | 阶段三 + 五 |
+| P2 | 池水波纹与反射分区均匀 | `src/atmosphere.js` water shader | 阶段五 |
+| P3 | 浮翠阁翼角偏陡直、检票台对称崭新、东北街偏空 | `tools/estate.py` / `src/estate-forecourt.js` | 阶段三 + 七 |

@@ -167,6 +167,40 @@ export function terrain(scene,world){
   const groups=new Map()
   const stone=surface('granite'),slabs=surface('hall')
   const grass=surface('meadow'),brick=surface('ashlar')
+  // Break up repeating 3.7 m lawn tiling with world-space moisture patches,
+  // warm dry blades, cool mossy dips, and subtle blade-scale colour grain.
+  grass.customProgramCacheKey=()=>'garden:lawn-multiscale'
+  grass.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vLawnWorld;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvLawnWorld=(modelMatrix*vec4(transformed,1.)).xyz;'
+    )
+    shader.fragmentShader='varying vec3 vLawnWorld;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>',`
+      #include <color_fragment>
+      {
+        vec2 lp=vLawnWorld.xz;
+        float macroA=sin(lp.x*.13+.7*cos(lp.y*.11))*.5+.5;
+        float macroB=cos(lp.y*.19-.5*sin(lp.x*.17+1.4))*.5+.5;
+        float lawnPatch=sin(lp.x*.47+lp.y*.31)*.5+.5;
+        float fine=sin(lp.x*2.3+sin(lp.y*1.9)*1.4)*cos(lp.y*2.7+cos(lp.x*2.1)*1.1);
+        float micro=sin(lp.x*7.9+lp.y*6.3)*cos(lp.y*8.7-lp.x*5.9);
+        // Subtle clover/dry-thatch/moss modulation across open East Garden lawns.
+        vec3 dryTint=vec3(1.06,1.02,.80);
+        vec3 mossTint=vec3(.78,.90,.74);
+        vec3 coolTint=vec3(.88,.96,.90);
+        vec3 blend=mix(mossTint,dryTint,smoothstep(.28,.78,macroA*.6+macroB*.4));
+        blend=mix(blend,coolTint,smoothstep(.52,.92,lawnPatch)*.45);
+        diffuseColor.rgb*=blend;
+        // Suppress bright turf flatness with low-frequency value variation.
+        diffuseColor.rgb*=.91+.14*lawnPatch+.055*fine+.03*micro;
+        // Slightly tame synthetic lime-green lawn saturation.
+        float lawnLum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lawnLum),.12)*vec3(.96,.97,.92);
+      }
+      `
+    )
+  }
   const paving=surface('paving'),flagstone=surface('slab')
   dressPaving(paving,flagstone,stone)
   const pavilionFloor=slabs.clone()
