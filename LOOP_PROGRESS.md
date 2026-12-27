@@ -214,3 +214,17 @@
   - 7 组全过（Batch 3A `18m 07s` + Batch 3B `27m 08s`），累计 **`11.76 km`**、**`113,729` 帧**（较上轮 `10.08 km / 97,482 帧` 多跑一圈 `day --reverse` 逆向实走）。
   - 全程 `eyeErr 0.00000`、`drift 0.0000`、`maxDrop 0.1115 m`、`peakHeight 0.1200 m`、控制台 `0 errors / 0 warnings`。
 - **下一轮方向**: Round 13 生成 48 组同机位新旧昼间对照图（`final_r10h_day` vs `baseline_r10h_day`）+ 5 组非昼间天候对照（`dawn`/`dusk`/`night`/`rain`/`storm`）、交互式 HTML 对照页、`REAL_PHOTO_COMPARISON_R10H.md` 与最终 1080p 基准。
+
+
+## Round 13（2026-12-27 15:40 – 15:48）
+- **最终版全量匹配对照图库（0 error / 0 warning / 0 blocked）**:
+  - `screens/final_r10h_day/`：**48 组**昼间最终图（与 `baseline_r10h_day/` 逐一匹配）+ `contact_sheet_{1,2}.jpg`。
+  - `screens/final_r10h_{dawn,dusk,rain,storm}/`：**32 组**非昼间天候匹配对照（各 8 机位）+ 联系表。
+  - `screens/final_r10h_night/`：**8 张**夜色实机图 + 联系表。
+  - `screens/final_r10h_foliage/`：**12 张**近/中/远景植被专项 + 联系表。
+  - `screens/final_r10h_arch/`：**12 张**建筑屋檐与年代感专项 + 联系表。
+- **交互式离线对比页与实景对照报告**:
+  - 新增 `tools/make-comparison.mjs`，生成零外部依赖的 `screens/comparison_r10h.html`（`55,801 B`，5 分类页签 + 点击放大）。
+  - 编写 `REAL_PHOTO_COMPARISON_R10H.md`，按东/中/西三园、植被近/中/远景、建筑屋檐年代感、实验功能与缺失素材逐项记录。
+- **视觉复核**: 检查全部 9 张联系表及 5 组关键前后高清对照（`hallwater`/`meadow22`/`doorKnocker`/`stonework` 昼、`rain22` 雨），零破面、零闪烁、零条纹、提升显著。
+- **下一轮方向**: Round 14（最终交付阶段）——执行 `npm.cmd run build`、全套发布验收（`distribution`/`preview`/`scene-entry`/`acoustics`/`solar-casters` 桌面+手机/`estate-check`/`lookout-audit`/`estate-survey`/`estate-eye-cpu`/`estate-release`）、生成离线单文件版 `拙政园漫游-写实精修版.html` 与压缩包 + SHA-256、离线测试 `embedded`/`estate-offline`、编写 `VERIFICATION_R10H.md` 并完成最终检查点提交。
