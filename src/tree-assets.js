@@ -129,10 +129,11 @@ export function windMaterial(material,kind) {
           normal=normalize(mix(cardNormal,leafSurface+.28*volumeNormal+.16*skyward,blade));
           float lowerFace=smoothstep(-.22,.83,-dot(leafSurface,skyward));
           // Deepen inner-crown self-occlusion while letting sun-kissed shell breathe.
-          float canopyAO=mix(.56,1.06,clamp(.18+.36*vShoot.y+.34*crownShell+.24*max(0.,dot(volumeNormal,skyward)),0.,1.));
+          float canopyAO=mix(.48,1.07,clamp(.18+.36*vShoot.y+.34*crownShell+.24*max(0.,dot(volumeNormal,skyward)),0.,1.));
           diffuseColor.rgb*=canopyAO;
           diffuseColor.rgb*=mix(vec3(1.),vec3(1.03,1.015,1.22),fall*lowerFace);
           diffuseColor.rgb*=mix(vec3(1.),vec3(1.05,1.075,1.20),blade*lowerFace);
+          diffuseColor.rgb*=mix(vec3(.93,.98,.93),vec3(1.03,1.00,.90),smoothstep(.42,.92,vShoot.y)*.42);
           float sap=dot(vec3(.245,.695,.06),diffuseColor.rgb);
           // Subtly tame synthetic bright greens toward natural Jiangnan foliage.
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(sap),.10+.055*fall+.04*lowerFace);
@@ -164,7 +165,10 @@ export function windMaterial(material,kind) {
           vec3 halfVector=normalize(sunDir+toEye+skyward*.001);
           float glint=pow(max(0.,dot(leafSurface,halfVector)),13.);
           ${crown?'glint*=1.+blade*(1.6+2.4*glint);':''}
-          reflectedLight.directDiffuse+=directLight.color*vec3(.011,.015,.008)*lamina*glint;
+          reflectedLight.directDiffuse+=directLight.color*vec3(.014,.016,.013)*lamina*glint;
+          float upFace=smoothstep(.05,.85,dot(leafSurface,skyward));
+          float cuticle=pow(1.-clamp(abs(dot(leafSurface,toEye)),0.,1.),3.2)*upFace*(.40+.60*lamina);
+          reflectedLight.indirectDiffuse+=vec3(.075,.092,.108)*cuticle*(.45+.55*max(0.,dot(leafSurface,sunDir)))*directLight.color;
         #endif
       `)
   }

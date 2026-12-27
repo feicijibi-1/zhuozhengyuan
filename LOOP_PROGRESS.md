@@ -242,3 +242,18 @@
   - 生成 `拙政园漫游-写实精修版-离线包.zip`（`101,079,197 B`，SHA-256 `2559760FF98A05556D4518679A28EEE06087895AB73B5308B9031AE4345F2CE1`）。
 - **验收报告**: 完成 `VERIFICATION_R10H.md`，区分已验证完成项、实验性功能（`xiuyun.splat`）与诚实局限。
 - **剩余时间**: 约 2h 11m（`DEADLINE 18:36:22 -06:00`），全部最终交付物已完整锁版通过验收。
+
+
+## Round 15（2026-12-27 16:32 – 16:47）
+- **核心真实感突破（针对 `final_r10h_day/` 高清批判）**:
+  - `tools/estate.py` → 重建 `models/estate.blend` & `public/models/estate.glb`（`16,432,716 B`）：新增 `crown(..., horn=.209)`，柔化浮翠阁双层翼角与角脊尖（下层 `.325/.209 → .220/.145`，上层 `.515/.209 → .345/.150`）。
+  - `src/patina.js`：修复 `jadeGlass`（`alpha=.38`）被误判为哑光贝壳明瓦的 bug，恢复手吹玻璃波纹与完整菲涅尔园林探针反射（昼/夜惊艳提升！），并给贝壳明瓦增加片间珠光微变。
+  - `src/tree-assets.js`：深化树冠内腔 `canopyAO`（`.56 → .48`）、补充新梢/老叶叶色差异与仰面蜡质角质层天光掠射。
+  - `src/fired-clay.js`：新增无混叠大尺度窑变斑块（`broadPatch`）并强化坡谷苔斑与粗糙度起伏。
+  - `src/groundcover.js`：压深杜鹃前景灌木叶色并柔化叶尖提亮与粗糙度（`.56→.64`），告别受光发白。
+  - `src/lanterns.js`：加重晴昼红丝宫灯未点灯纱织纹与边框暗度（`.81/.27/.28 → .73/.31/.30`）。
+- **验证证据**:
+  - 高清复核 Round 15 昼间 9 张（`loftSide`, `westGlass`, `isle22`, `redbridge`, `groveNear`, `obliquePine`, `hallwater`, `meadow22`, `bridgeClay`）与夜间 3 张（`westGlass`, `loftSide`, `redbridge`），零伪影、显著逼近实拍。
+  - 6/6 回归全绿：`estate-check --wear --paths`（6,806 项检查）、`lookout-audit --verge`、`solar-casters --strict`（495 树 0 漂移）、`sky-dome dome`（`drift 0`）、`water-depth`、`solar-step shadow_r10h_r15 --light=day`（峰值 MAE `0.00000452`，跳变 `0%`）。
+  - `perf_r10h_r15_{day,rain,storm}` 1080p DPR=1：晴昼 `42.92–60.00`、烟雨 `37.28–58.81`（+2.52~+6.36 vs 基线）、夜雨 `36.76–58.61`（+2.32~+6.58 vs 基线），0 error / 0 warning。
+- **下一轮方向**: Round 16 继续深挖剩余最像 CG 的细节（如浮翠阁下层 `turned_corner` 深黑角尖、近景树枝拼缝着色柔化、水岸卵石与荷叶微细节、或更新 `拙政园漫游-写实精修版.html` 与对照图库）。

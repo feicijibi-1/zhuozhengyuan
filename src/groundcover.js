@@ -77,13 +77,13 @@ export function clump(kind,variant,textured=false,stems=null){
         const part=t>.35&&t<.68?1.181:.925
         const roll=tilt*(1.1-.58*t)+width*.16*Math.sin(8*t+id),span=width*part
         const i=anchor(tip(middle,yaw+Math.PI/2,span,(roll-fold)*part),t,-part,.67+.5*t)
-        anchor(middle,t,0,.97+.43*t)
+        anchor(middle,t,0,.91+.32*t)
         anchor(tip(middle,yaw-Math.PI/2,span,(-roll-fold)*part),t,part,.69+.37*t)
         if(previous===undefined)tri.push(start,i,i+1,start,i+1,i+2)
         else for(let j=0;j<2;j++)tri.push(i-3+j,i+j,i+1+j,i-3+j,i+1+j,i-2+j)
         previous=i
       }
-      const end=anchor(tip(p,a+turn,len,rise-sag),1,0,1.22)
+      const end=anchor(tip(p,a+turn,len,rise-sag),1,0,1.04)
       tri.push(previous,end,previous+1,previous+1,end,previous+2)
       return
     }
@@ -123,7 +123,7 @@ export function clump(kind,variant,textured=false,stems=null){
       root,root+2,root+3,root+2,root+4,root+3)
   }
   if(kind==='azalea'){
-    const palette=[0x628844,0x557d44,0x4b7543,0x6d8843,0x799d52,0x90a454]
+    const palette=[0x4b6e35,0x426434,0x395a32,0x557137,0x617d3f,0x6d8141]
     for(let i=0;i<10;i++){
       const angle=i*2.39996+r()*.77,spread=Math.pow(i/10,.6)
       const root=v((r()-.5)*.14,-.06,(r()-.5)*.14)
@@ -730,7 +730,7 @@ function fernMap(){
     ctx.beginPath()
     ctx.moveTo(x-2.2,n);ctx.lineTo(x-1,18);ctx.lineTo(x+1,18)
     ctx.lineTo(x+2.2,n);ctx.closePath();ctx.fill()
-    const palette=['#779e52','#709750','#7d9a49','#7a9c52','#90ab5c']
+    const palette=['#5f8242','#577a3f','#657e3c','#628143','#738a4a']
     function pinna(x,y,w,h,slim){
       const d=slim*(.093*Math.abs(w)+3.1)
       ctx.beginPath()
@@ -1234,7 +1234,7 @@ function shrubFinish(){
   relief.anisotropy=2
   return windMaterial(new T.MeshStandardMaterial({
     name:'azalea',map,normalMap:relief,normalScale:new T.Vector2(.69,.69),
-    side:T.DoubleSide,vertexColors:true,alphaTest:.41,roughness:.56
+    side:T.DoubleSide,vertexColors:true,alphaTest:.41,roughness:.64
   }),'grass')
 }
 

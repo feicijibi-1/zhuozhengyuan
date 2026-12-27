@@ -157,7 +157,7 @@ function lanternShade(material,kind){
       float warp=sin(across*313.)*(1.-smoothstep(.003,.012,fwidth(across)));
       float weft=sin(vShade.y*218.+.58*sin(across*12.))*(1.-smoothstep(.004,.015,fwidth(vShade.y)));
       float tissue=1.+.046*warp+.041*weft+.028*sin(26.*across+18.*vShade.y)*cos(38.*vShade.y);
-      diffuseColor.rgb*=tissue*(.81+.27*through-.28*border);
+      diffuseColor.rgb*=tissue*(.73+.31*through-.30*border);
       totalEmissiveRadiance*=tissue*mix(vec3(.34,.20,.105),vec3(1.45,1.49,1.68),through);
     `)
   }

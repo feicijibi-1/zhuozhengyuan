@@ -336,7 +336,7 @@ def pinnacle(m, count, drum=False):
         direction = radial(.5)*(.467 if count==8 else .328)
         m.hook(a.x,a.z,h,direction.x,direction.z,.692)
 
-    def crown(y, span, plate, inner, height, sweep):
+    def crown(y, span, plate, inner, height, sweep, horn=.209):
         for i in range(count):
             left,right = radial(i),radial(i+1)
             size = span*(right-left).length
@@ -349,7 +349,7 @@ def pinnacle(m, count, drum=False):
             m.section('攒尖 · 曲面瓦垄')
             m.plane(patch,size,(span-inner)*cos(pi/count),8,crown=inner<.2)
             m.section('冲出 · 起翘')
-            m.hip_edge(left*plate+UP*(y+.166),[patch(0,j/10) for j in range(11)],.209)
+            m.hip_edge(left*plate+UP*(y+.166),[patch(0,j/10) for j in range(11)],horn)
             if not m.far:
                 # Paired radial tie, lower ring purlin and merlon at a post.
                 m.beam([left*pr+UP*(y+up) for pr,up in [
@@ -367,7 +367,7 @@ def pinnacle(m, count, drum=False):
         r=2.813
         base=h+.882
         top=base+2.592
-        crown(h,outer,radius,r-.076,.598,.325)
+        crown(h,outer,radius,r-.076,.598,.220,.145)
         m.section('浮翠阁 · 平座与八方楼板')
         for i,p in enumerate(corners):
             q=radial(i+1)
@@ -378,7 +378,7 @@ def pinnacle(m, count, drum=False):
             cap=[m.vertex(p*r+UP*y,g.uv(WOOD,1.53+p.x*1.48,.5+p.z*.46)) for p in corners]
             m.face(cap if y==base else cap[::-1])
         m.grid(ring_at(r),['upper']*8,base,top-base,.101)
-        crown(top,4.082,r,.051,2.334,.515)
+        crown(top,4.082,r,.051,2.334,.345,.150)
     elif drum:
         r = 1.51
         crown(h,outer,radius,r-.054,.956,.340)
