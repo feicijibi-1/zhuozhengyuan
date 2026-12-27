@@ -79,7 +79,7 @@ export async function loadPanels(){
 
 function rectangles(list,material,glass){
   const positions=[],uv=[],colours=[],index=[]
-  for(const [x,y,z,w,dy,d,height,label,a,b] of list){
+  for(const [idx,[x,y,z,w,dy,d,height,label,a,b]] of list.entries()){
     const offset=positions.length/3
     positions.push(x,y,z, x+w,y+dy,z+d, x+w,y+dy+height,z+d, x,y+height,z)
     index.push(offset,offset+1,offset+2,offset,offset+2,offset+3)
@@ -88,8 +88,20 @@ function rectangles(list,material,glass){
       if(!tint)throw Error('缺少明瓦 '+label)
       for(let j=0;j<4;j++)colours.push(...tint)
     }else{
-      const [s,t,sw,th]=region(label,a,b,Math.hypot(w,d)/height)
-      const u=(s+2.5)/2048,U=(s+sw-2.5)/2048
+      // Rotate through the 6 motifs within the same apron category and
+      // horizontally flip alternate bays so consecutive doors never look stamped.
+      let effA=a
+      let flip=false
+      if(apron.includes(label)){
+        const base=Math.round(a*6)
+        const h=Math.abs(Math.round(x*13.7+z*29.3+idx*7.1))
+        const shifted=(base+h)%6
+        effA=(shifted+.01)/6
+        flip=((idx+Math.floor(h/6))&1)===1
+      }
+      const [s,t,sw,th]=region(label,effA,b,Math.hypot(w,d)/height)
+      const u0=(s+2.5)/2048,u1=(s+sw-2.5)/2048
+      const u=flip?u1:u0,U=flip?u0:u1
       const v=1-(t+th-2.5)/2048,V=1-(t+2.5)/2048
       uv.push(u,v,U,v,U,V,u,V)
     }

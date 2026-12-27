@@ -42,3 +42,14 @@
   - 目视确认：留听阁玻璃、红灯笼、远景通透度、晴昼对比度、四天候氛围与太湖石肌理均明显改善；`westGate22.jpg` 墙顶瓦檐阴影锯齿与 `rearRain.jpg` 门扇裙板重复仍待步骤 2 根治。
   - `node tests/timber-age.mjs` 退出码 0（39 组、8 变体通过）；注：`tests/walls.mjs` 是旧单园时期断言（硬编码西廊 22 根柱，未含三园扩建新增东廊/听雨轩柱，属历史测试脚本滞后，非本轮回归）。
 - **下一步**: 步骤 2（裙板雕花轮换/镜像去重复、`westGate22` 锯齿阴影、`entryCourtyard` 检票台去对称、浮翠阁翼角核查）→ 步骤 3（Blender 太湖石几何重塑）。
+
+### 阶段三深化 + 五A · 裙板去重复、阴影锯齿柔化、Blender 太湖石重塑（完成于 2026-12-27 09:27 -06:00）
+- **改动**:
+  - `src/estate-panels.js`: 在同类裙板（`flower`/`orchid`/`garden`/`landscape`）内按扇位哈希轮换 6 款图样并交替水平翻转 UV，消除 `rearRain.jpg` 连续门扇完全克隆感。
+  - `src/penumbra.js`: 将最小 PCF 阴影采样半径从 `1.19` 扩至 `1.68`（上限 `2.85`），柔化 `westGate22.jpg` 斜射瓦檐在白粉墙上的锯齿阴影。
+  - `tools/limestone.py` + `models/limestone.blend` + `public/models/limestone.glb`: 缩小 `smooth_union` 圆角半径（`.126/.097 -> .074/.062`，峰石 `.082 -> .052`），加深喀斯特溶蚀凹槽与纵向褶皱，平滑次数 3→2 保留锐利断棱，面数 `Ledge 1400 / Peak 6800`；导出 851,392 字节，全 12 块石体闭合无自交（峰石孔洞 13/13/13/15）。
+- **验证**:
+  - `node tests/observe.mjs iter_r10h_v5a`：12 机位全部通过（0 blocked, 0 faults）。
+  - `node tests/stone-bed.mjs stone_r10h`：4,197 件石体（2,044,320 面）全通过，`ground 1485 / submerged 2712 / bed hits 2712 / shelf 0 / air 0`；假山 177 块、`miss: 0`。
+  - 目视确认：`rearRain.jpg` 门扇裙板花卉各异且朝向自然；`westGate22.jpg` 锯齿阴影大幅柔化；`stonework.jpg`/`eastbend.jpg`/`hallwater.jpg` 太湖石与驳岸石棱面更锐利、孔穴深邃、水岸石色与倒影衔接扎实。
+- **下一步**: 交回阶段复审，推进步骤：池塘水体静水/风纹分区与青石板铺装精修 → 入口前庭细节 → TripoSplat 评估 → 空间布局复核 → 1080p 性能优化（28M 三角面与湿地反射瓶颈）与全动线验收。

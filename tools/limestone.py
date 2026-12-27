@@ -82,31 +82,32 @@ def bank(k,x,y,z):
                .47+.058*sin(seed),.246,.26*cos(seed),.168)
     flank=slab(a,b,h,-.448*cos(seed),.459*sin(seed),.06+lift,.39,.346,
                .591+.17*sin(seed),.39*cos(seed),.127)
-    body=smooth_union(body,over,.126)
-    body=smooth_union(body,ridge,.097)
-    body=smooth_union(body,flank,.126)
+    body=smooth_union(body,over,.074)
+    body=smooth_union(body,ridge,.062)
+    body=smooth_union(body,flank,.076)
     body=np.maximum(body,.78*a+.27*b+.37*h-.842)
     body=np.maximum(body,-.46*a-.58*b+.53*h-.964)
     # Cracks are partially healed. A stone must remain a single solid,
     # including the thin lip above the deep crack.
     outer=np.sqrt((a+.061)**2+(b-.079)**2)
     level=.201+lift-.125*sin(.86*seed)
-    joint=np.maximum(absn(h-level)-(.035+.078*(outer-.67)),.49+.094*sin(seed)-outer)
-    lens=np.maximum(absn(h-.49-lift+.13*cut)-.023,.542+.1*sin(seed)-outer)
-    split=absn(.81*a+.58*b+.39*h+.206*cos(seed))-.057
+    joint=np.maximum(absn(h-level)-(.042+.086*(outer-.67)),.47+.094*sin(seed)-outer)
+    lens=np.maximum(absn(h-.49-lift+.13*cut)-.029,.52+.1*sin(seed)-outer)
+    split=absn(.81*a+.58*b+.39*h+.206*cos(seed))-.068
     split=np.maximum(split,.27+lift+cut*.28-h)
     body=np.maximum(body,np.maximum(-joint,np.maximum(-lens,-split)))
     # Karst dimples occur preferentially in the lower, wetted layer.
     rng=np.random.default_rng(4723+k*81)
-    for i in range(7):
+    for i in range(9):
         az=2.4*i+seed
-        r=rng.uniform(.67,.864)
-        depth=rng.uniform(.162,.267)
-        v=((a-cos(az)*r)/depth)**2+((b-sin(az)*r)/(.82*depth))**2
-        v+=((h-rng.uniform(-.28,.598))/(.546*depth))**2
-        body=np.maximum(body,(1-np.sqrt(v))*.097)
+        r=rng.uniform(.64,.86)
+        depth=rng.uniform(.155,.265)
+        v=((a-cos(az)*r)/depth)**2+((b-sin(az)*r)/(.80*depth))**2
+        v+=((h-rng.uniform(-.28,.61))/(.52*depth))**2
+        body=np.maximum(body,(1-np.sqrt(v))*.118)
     weather=rough(k,x,y,z)
-    return body+.053*weather+.015*sin(h*37+7*cut+weather)
+    # Sharper stratified karst ledges replace the soft rounded clay look.
+    return body+.068*weather+.024*sin(h*39+7*cut+weather)
 
 
 def limestone_peak(k,x,y,z):
@@ -130,22 +131,23 @@ def limestone_peak(k,x,y,z):
         (.252*cos(seed),.11*sin(seed),.672,.197,.214,.279),
         (.48*cos(seed),.079,.39,.186,.195,.34)
     ]:
-        rx*=1+.081*sin(seed+w*6)
+        rx*=1+.085*sin(seed+w*6)
         dist=np.sqrt(((a-u)/rx)**2+((b-v)/ry)**2+((h-w)/rz)**2)-1
-        body=smooth_union(body,dist*min(rx,ry,rz),.082)
+        body=smooth_union(body,dist*min(rx,ry,rz),.052)
     cuts=[
-        (a+.12+.098*sin(seed)-.135*b,h-.185+.14*b,.129+.024*sin(seed)),
-        (a-.09-.098*cos(seed)+.19*b,h+.215-.11*b,.189),
-        (a+.184+.024*cos(seed)+.17*b,h+.483+.171*b,.103),
-        (a-.186+.121*sin(seed)+.23*b,h-.432+.121*b,.091),
-        (b-.075+.057*sin(seed)+.214*a,h+.081-.268*a,.118),
-        (b+.21-.071*cos(seed)-.173*a,h-.289+.112*a,.118),
-        (b-.074+.154*a,h+.417+.189*a,.085),
+        (a+.12+.098*sin(seed)-.135*b,h-.185+.14*b,.138+.024*sin(seed)),
+        (a-.09-.098*cos(seed)+.19*b,h+.215-.11*b,.196),
+        (a+.184+.024*cos(seed)+.17*b,h+.483+.171*b,.112),
+        (a-.186+.121*sin(seed)+.23*b,h-.432+.121*b,.098),
+        (b-.075+.057*sin(seed)+.214*a,h+.081-.268*a,.126),
+        (b+.21-.071*cos(seed)-.173*a,h-.289+.112*a,.125),
+        (b-.074+.154*a,h+.417+.189*a,.092),
     ]
     for i,(u,v,r) in enumerate(cuts):
-        notch=np.sqrt(u*u+v*v)-r-.04*fold-.015*sin(13*x-4*y+seed*i)
-        body=-smooth_union(-body,notch,.029)
-    return body+.039*fold+long*.53+.013*sin(41*h+9*x-5*y)
+        notch=np.sqrt(u*u+v*v)-r-.048*fold-.022*sin(15*x-5*y+seed*i)
+        body=-smooth_union(-body,notch,.021)
+    # Stronger vertical dissolution flutes for authentic Taihu "slender, wrinkled, perforated" profile.
+    return body+.054*fold+long*.88+.021*sin(43*h+11*x-6*y)
 
 
 def contours(k,peak):
@@ -185,13 +187,15 @@ def clean(obj,k,peak):
     remove=set(bm.verts).difference(keep)
     if remove:
         bmesh.ops.delete(bm,geom=list(remove),context='VERTS')
-    for _ in range(3):
-        bmesh.ops.smooth_vert(bm,verts=list(bm.verts),factor=.44,
+    # Keep ridges crisp while giving the decimated mesh two light passes
+    # so narrow karst crevices remain strictly non-self-intersecting.
+    for _ in range(2):
+        bmesh.ops.smooth_vert(bm,verts=list(bm.verts),factor=.36,
                               use_axis_x=True,use_axis_y=True,use_axis_z=True)
     bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
     bm.to_mesh(mesh)
     bm.free()
-    target=5720 if peak else 1044
+    target=6800 if peak else 1400
     decimate=obj.modifiers.new("Preserve ledges",'DECIMATE')
     decimate.ratio=min(1.,target/(2*len(mesh.polygons)))
     decimate.use_collapse_triangulate=True
