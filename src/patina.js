@@ -54,7 +54,7 @@ const glass=expanded=>`
     transmission+=reflectedLight.directSpecular*.54+reflectedLight.indirectSpecular*.11;
     float shellShift=.93+.12*sin(floor(pane.x*2.4)*17.3+floor(pane.y*2.4)*31.7)+.04*waviness.x;
     transmission*=mix(1.,shellShift,shell);
-    transmission*=mix(vec3(1.),vec3(.78,1.11,.91),blue);
+    transmission*=mix(vec3(1.),vec3(.68,.92,.96),blue);
     transmission+=totalEmissiveRadiance*mix(vec3(.73,.81,.88),vec3(.173,.29,1.26),blue);
     diffuseColor.a=alpha+fresnel*(1.-alpha);
     outgoingLight=mix(transmission,reflection,fresnel/diffuseColor.a);

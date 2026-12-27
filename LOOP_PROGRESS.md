@@ -268,3 +268,13 @@
   - 高清复核昼间 7 张（`loftSide`, `bench22`, `eastbend`, `borrow22`, `rainEast`, `hallwater`, `fan22`）及 `loftSide` 夜景，全部提升显著且零伪影。
   - 6/6 回归 exit 0：`estate-check --wear --paths`（6,806 项）、`lookout-audit --verge`、`solar-casters --strict`（495 树 0 漂移）、`sky-dome dome`（`drift 0`）、`water-depth`、`solar-step shadow_r10h_r16 --light=day`（峰值 MAE **`0`**，跳变 `0%`）。
 - **下一轮方向**: 距 `18:36:22` 剩余约 1h 34m——继续打磨 1 轮细节（或开始终版重新打包：`final_r10h_*` 全 112 张重拍、更新 `comparison_r10h.html`、`build`、`拙政园漫游-写实精修版.html`、离线双端实测与压缩包更新）。
+
+
+## Round 17（2026-12-27 17:05 – 17:13）
+- **核心写实提升**:
+  - `src/plantain.js` & `src/leaf-surface.js`：收敛听雨轩芭蕉假茎（`sheath`）、嫩叶（`frond`）、叶柄高光与背光透射亮度（`.063→.042`），并去掉叶背过亮的黄绿增益（`1.06/1.08/1.16→.96/1.01/1.03`），晴昼与烟雨下均呈现温润自然的江南芭蕉翠色。
+  - `src/patina.js`：深化卅六鸳鸯馆古蓝花窗（`blue`）透光色泽（`.78/1.11/.91→.68/.92/.96`），消除正午过亮的淡紫粉感；留听阁古瓶绿玻璃零回归。
+- **验证证据**:
+  - 高清复核昼间 6 张（`rainCourt`, `banana`, `bananaNear`, `north22`, `fan22`, `westGlass`）与烟雨 2 张（`banana`, `rain22`），全部自然协调、零伪影。
+  - 5/5 回归 exit 0：`lookout-audit --verge`、`solar-casters --strict`（495 树 0 漂移）、`sky-dome dome`（`drift 0`）、`water-depth`、`solar-step shadow_r10h_r17 --light=day`（峰值 MAE `0.00000226`，跳变 `0%`）。
+- **下一轮方向**: 距 `18:36:22` 剩余约 1h 23m——建议启动 **Round 18 终版总打包与完整验收**（重拍含 Round 15–17 全部精修的 112 张 `final_r10h_*` 与 `comparison_r10h.html`、最终 1080p 基准、`npm.cmd run build`、`estate-release`、`拙政园漫游-写实精修版.html` + `embedded` + `estate-offline` 双端 `file://`、更新压缩包与 SHA-256 及报告）。

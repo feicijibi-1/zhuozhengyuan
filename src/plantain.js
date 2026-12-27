@@ -49,7 +49,7 @@ function material(){
       #if NUM_DIR_LIGHTS > 0
         if(vLeaf.x>=0.){
           float back=max(0.,-dot(normal,directionalLights[0].direction));
-          outgoingLight+=back*.063*directionalLights[0].color*diffuseColor.rgb*vec3(1.13,1.,.65);
+          outgoingLight+=back*.042*directionalLights[0].color*diffuseColor.rgb*vec3(1.04,1.,.68);
         }
       #endif
       #include <opaque_fragment>
@@ -90,7 +90,7 @@ export function tingyuPlants(scene,world){
           const a=i/n*PI*2+.21*t
           const rad=radius*(1.12-.49*t+.38*pow(1-t,7)+.09*sin(5*a+t))
           const p=at.clone().add(V(cos(a)*rad,h*t,sin(a)*rad))
-          const colour=paint(0x533f26).lerp(paint(0x91a44b),min(1,t+.095*sin(a*3)))
+          const colour=paint(0x473622).lerp(paint(0x677c3c),min(1,t+.095*sin(a*3)))
           const k=pt(p,colour.multiplyScalar(.71+.17*sin(a*7)+.12*r()),-1-t*5,i/n)
           if(j&&i)link(k,n+1)
         }
@@ -126,7 +126,7 @@ export function tingyuPlants(scene,world){
         world.rainLeaves.push({x:point.x,y:point.y,z:point.z,cycle,phase,weight})
       }else{cycle=1;phase=0;weight=0}
       const flex=t=>.052*t+.948*t*t
-      const green=paint(0x97bf45).lerp(paint(0x367535),min(1,age*1.57))
+      const green=paint(0x6d933b).lerp(paint(0x2f6830),min(1,age*1.57))
         .multiplyScalar(.79+.38*r())
       const back=paint(0x708b3a).lerp(paint(0x526630),age)
       for(let i=0;i<=44;i++){
@@ -135,7 +135,7 @@ export function tingyuPlants(scene,world){
         for(let j=0;j<=6;j++){
           const a=j*PI/3,w=.029*pow(1-t,1.43)+.0019
           const q=p.clone().addScaledVector(s,w*cos(a)).addScaledVector(normal,w*sin(a))
-          const c=back.clone().lerp(paint(0xb4bd56),.43+.31*sin(a))
+          const c=back.clone().lerp(paint(0x7c8a45),.43+.31*sin(a))
           const k=pt(q,c,-1-t*3,0,flex(t))
           if(i&&j)link(k,7)
         }
