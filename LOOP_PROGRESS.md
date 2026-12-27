@@ -65,3 +65,13 @@
   - `node tests/water-depth.mjs water_r10h`: 7 水岸视角全通过，P95 几何误差 `0.024–0.473 mm`。
   - 目视确认：`hallwater.jpg` 水面静水镜面区与开阔波纹对照自然；`rearRain.jpg` 青石板色阶温润丰富；`bench22.jpg` 石桌石凳接地更稳重。
 - **下一步**: 阶段三C（浮翠阁翼角核修与正门细节验证）→ 阶段六（TripoSplat RTX 3070 实测评估）→ 阶段七（东园生态与空间验收）。
+
+### 阶段三C · 浮翠阁翼角收柔与正门检票台去机械对称（完成于 2026-12-27 09:38 -06:00）
+- **改动**:
+  - `tools/estate.py` + `models/estate.blend` + `public/models/estate.glb`: 收柔浮翠阁上下双层八角翼角起翘 (`sweep: .416 -> .325`, `.678 -> .515`)，重导 GLB 16,432,756 字节。
+  - `src/estate-arrival.js`: 打破正门左右检票台镜面对称（微调刷卡机、导览折页偏移与竖板色阶轮换，不改碰撞体）。
+- **验证**:
+  - `node tests/observe.mjs iter_r10h_v3c`: 4 机位全通过（0 blocked / 0 faults）。
+  - `node tests/estate-layout.mjs` 与 `node tests/estate-gates.mjs`: 全部通过（21 新目标、14 建筑、21 内门、46 树、217,764 面）。
+  - 目视确认：`loftSide.jpg` 双层翼角轮廓更舒展自然；`entryCourtyard.jpg` 检票台轻微非对称且铺地石板色阶更真实。
+- **下一步**: 阶段六（TripoSplat RTX 3070 实测评估）。

@@ -367,7 +367,7 @@ def pinnacle(m, count, drum=False):
         r=2.813
         base=h+.882
         top=base+2.592
-        crown(h,outer,radius,r-.076,.598,.416)
+        crown(h,outer,radius,r-.076,.598,.325)
         m.section('浮翠阁 · 平座与八方楼板')
         for i,p in enumerate(corners):
             q=radial(i+1)
@@ -378,7 +378,7 @@ def pinnacle(m, count, drum=False):
             cap=[m.vertex(p*r+UP*y,g.uv(WOOD,1.53+p.x*1.48,.5+p.z*.46)) for p in corners]
             m.face(cap if y==base else cap[::-1])
         m.grid(ring_at(r),['upper']*8,base,top-base,.101)
-        crown(top,4.082,r,.051,2.334,.678)
+        crown(top,4.082,r,.051,2.334,.515)
     elif drum:
         r = 1.51
         crown(h,outer,radius,r-.054,.956,.443)

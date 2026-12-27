@@ -73,6 +73,9 @@ export function admissions(f,s){
   wood(u,.935,z,2.039,.068,.861,ebony)
   box(u,.978,z,2.09,.033,.92,0x4b4a42)
   box(u,1.018,z,2.164,.07,.99,0x989687)
+  // Break exact mirror symmetry between the west and east counters:
+  // slightly shifted stack of leaflets, scanner offset, and subtle wood wear.
+  const drift=s>0?.065:-.03
   for(const t of pair){
     const at=k=>z+t*k
     for(const a of pair){
@@ -87,19 +90,19 @@ export function admissions(f,s){
       wood(u,y+(y<.5?.048:-.048),at(.402),1.716,.015,.034,0x694638)
     }
     for(let i=-6;i<=6;i++){
-      const p=((i+6)*19+3+(t+1)*7)%17
-      wood(u+i*.132,.556,at(.384),.129,.525,.032,p<6?0x5c382a:p<13?0x573426:0x60392b)
+      const p=((i+6)*19+3+(t+1)*7+(s>0?5:0))%17
+      wood(u+i*.132,.556,at(.384),.129,.525,.032,p<6?(s>0?0x563426:0x5c382a):p<13?0x573426:0x60392b)
     }
     for(let i=-2;i<=2;i++)
-      wood(u+t*.969,.556,z+i*.131,.035,.526,.128,i%2?0x5c392d:0x623c2e)
+      wood(u+t*.969,.556,z+i*.131,.035,.526,.128,(i+(s>0?1:0))%2?0x5c392d:0x623c2e)
     box(u,.579,at(.414),.659,.329,.029,0x30261e,sheet)
     box(u,.579,at(.431),.622,.297,.012,0x856643,sheet)
     print(u,.579,at(.439),.607,.282,'检票',t<0,.8)
     for(const a of pair)for(const b of pair)
       box(u+a*.318,.579+b*.148,at(.431),.011,.011,.009,0xaa8650,sheet)
   }
-  reader(f,u-s*.656,z+.122)
-  brochures(f,u+s*.704,z+s*.043,s)
+  reader(f,u-s*.656+drift,z+.122+(s>0?-.045:.01))
+  brochures(f,u+s*.704-drift*.8,z+s*.043+(s>0?.035:-.015),s)
 }
 
 // A narrow planting border occupies the blind feet of the screen walls.
