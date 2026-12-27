@@ -120,3 +120,13 @@
   - 精细打磨水岸微环境（`shallows.js` 浅水底石/苔藻过渡、`drift.js` 落叶浮萍聚集自然度、`rain.js` 近景雨丝与荷叶/水面击打表现）。
   - 精细审查建筑室内外接驳与微细节（`inscriptions.js` 匾额金箔磨损、`timber-age.js` 梁架/栏杆接触包浆、`embankment.js` 驳岸青石接缝、`stonebridge.js` 曲桥石板磨损）。
   - 进一步优化 `1080p` `day`/`rain`/`storm` 低帧机位（`meadow22`, `westGate22`, `fanBench`），力争晴昼全线稳 48–60、烟雨夜雨全线稳 40–60。
+
+## Round 7 近景微材质复审（2026-12-27 11:30）
+- **已验证解决**:
+  - `doorKnocker.jpg`：新增真实金属 `仿古黄铜五金` PBR 材质（`metalness .82, roughness .33`），门环、铺首与门钉告别哑光土黄泥感，泛出真实古铜天光高光。
+  - `curtain.jpg`：仰视柏树细枝由刺眼橙红转为自然橄榄褐，与树干和叶簇无缝过渡。
+  - `rafter.jpg`（昼/夜）& `westGlass.jpg` & `tianquan.jpg`（夜）：晴昼宫灯呈温润陈旧油纸奶油色，消除亮黄灯塑料感；夜间与薄暮仍保留温暖明亮的琥珀灯辉。
+  - Round 7B 5-tap 交叉双边体积光上采样：在 `dawnbridge`/`meadow22`/`hallwater` 晨光与烟雨原图中零条纹、零边缘渗色，夜雨全 7 机位创 FPS 新高。
+- **待 Round 8+ 继续推进**（仍有 ~7h 06m）:
+  - 审阅并打磨其余近景与空间体验机位（`bridge`, `bridgeClay`, `rainLotus`, `rainGlass`, `wetland`, `gallerySeat`, `insideLan`, `sand22`, `eastPond22`, `stepPond`, `moon`, `borrow22`）。
+  - 重点排查水岸过渡、雨滴击水、远景借景北寺塔（`borrow22`/`tower`）以及 `eastcourt`/`street` 的层次感与微细节。

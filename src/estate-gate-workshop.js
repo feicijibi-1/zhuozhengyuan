@@ -304,6 +304,8 @@ export function workshop(scene,world,lamps){
   const signs=signShop()
   const board=new T.BoxGeometry()
   const timber=new T.MeshStandardMaterial({name:'朱漆与栗木',roughness:.78})
+  const antiqueBrass=new T.MeshStandardMaterial({name:'仿古黄铜五金',metalness:.82,roughness:.33})
+  const brassTints=new Set([0xaa783d,0xa38654,0x836334,0x927549,0xaa8247,0x9d773a,0xbe8b42,0xc18c3b])
   const sheet=new T.MeshStandardMaterial({name:'案面与五金',vertexColors:true,roughness:.576,side:T.DoubleSide})
   const herb=new T.MeshLambertMaterial({name:'门庭草木',vertexColors:true,side:T.DoubleSide})
   const bead=new T.IcosahedronGeometry(1,0)
@@ -327,9 +329,10 @@ export function workshop(scene,world,lamps){
     const s=sin(yaw),c=cos(yaw)
     function stop(u,v,w,d){world.box(x+u*c+v*s,z-u*s+v*c,w,d,yaw)}
     function item(geo,tint,u,y,v,w,h,d,q=eye,mat=timber){
-      if(!parts.has(geo))parts.set(geo,{list:[],mat})
+      const key=mat.uuid+'|'+geo.uuid
+      if(!parts.has(key))parts.set(key,{geo,list:[],mat})
       point.compose(size.set(u,y,v),q,new T.Vector3(w,h,d))
-      parts.get(geo).list.push([point.clone(),tint])
+      parts.get(key).list.push([point.clone(),tint])
     }
     function wood(u,y,v,w,h,d,tint,turn=0){
       item(board,tint,u,y,v,w,h,d,turn?new T.Quaternion().setFromAxisAngle(up,turn):eye)
@@ -341,12 +344,12 @@ export function workshop(scene,world,lamps){
     }
     function round(u,y,v,r,h,tint,axis=0){
       const q=axis===0?eye:new T.Quaternion().setFromAxisAngle(xyz(1,0,0),axis)
-      item(disk,tint,u,y,v,r,h,r,q)
+      item(disk,tint,u,y,v,r,h,r,q,brassTints.has(tint)?antiqueBrass:timber)
     }
     function ring(u,y,v,r,tint,yaw=0){
-      item(dragon,tint,u,y,v,r,r,r,yaw?new T.Quaternion().setFromAxisAngle(up,yaw):eye)
+      item(dragon,tint,u,y,v,r,r,r,yaw?new T.Quaternion().setFromAxisAngle(up,yaw):eye,antiqueBrass)
     }
-    function sphere(u,y,v,w,h,d,tint){item(bead,tint,u,y,v,w,h,d)}
+    function sphere(u,y,v,w,h,d,tint){item(bead,tint,u,y,v,w,h,d,eye,brassTints.has(tint)?antiqueBrass:timber)}
     function lamp(u,y,v,k=1,red=true){
       const r=k*(red?.254:.158),h=k*(red?.22:.264)
       round(u,y-.152*k,v,.012*k,.334*k,0x433028)
@@ -435,13 +438,13 @@ export function workshop(scene,world,lamps){
         geo.computeVertexNormals()
         mount(g,new T.Mesh(geo,m),m.name)
       }
-      for(const [geo,{list,mat}] of parts){
+      for(const {geo,list,mat} of parts.values()){
         const mesh=new T.InstancedMesh(geo,mat,list.length)
         for(const [i,[matrix,tint]] of list.entries()){
           mesh.setMatrixAt(i,matrix)
           mesh.setColorAt(i,color.set(tint))
         }
-        mount(joinery,mesh,mat===timber?'榫接与线脚':'灯纱')
+        mount(joinery,mesh,mat===timber?'榫接与线脚':mat===antiqueBrass?'黄铜五金':'灯纱')
       }
     }
     return {joinery,bricks,stop,wood,bar,round,ring,sphere,lamp,face,outcrop,box,paint,print,flush,plaster,stone,tiles,sheet,herb}

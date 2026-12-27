@@ -91,13 +91,21 @@ vec3 reconstructAir(float z){
   #else
   float target=min(z/70.,1.);
   float denominator=.008+.115*target;
-  vec3 sum=vec3(0.);
-  float total=.0001;
-  for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){
-    vec2 q=vec2(float(x),float(y));
-    vec4 tap=textureLod(air,st+q*airPixel*.81,0.);
+  // 5-tap cross bilateral upsample preserves volumetric shaft edges while
+  // cutting nearly half the full-screen air reconstruction lookups.
+  vec4 c0=textureLod(air,st,0.);
+  float dc=(c0.a-target)/denominator;
+  float total=max(.0001,exp2(-2.*dc*dc));
+  vec3 sum=total*c0.rgb;
+  vec2 offsets[4];
+  offsets[0]=vec2(-1.,0.);
+  offsets[1]=vec2(1.,0.);
+  offsets[2]=vec2(0.,-1.);
+  offsets[3]=vec2(0.,1.);
+  for(int i=0;i<4;i++){
+    vec4 tap=textureLod(air,st+offsets[i]*airPixel*.81,0.);
     float delta=(tap.a-target)/denominator;
-    float w=exp2(-.83*dot(q,q)-2.*delta*delta);
+    float w=exp2(-.83-2.*delta*delta);
     total+=w;
     sum+=w*tap.rgb;
   }

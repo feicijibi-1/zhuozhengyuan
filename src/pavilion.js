@@ -10,7 +10,7 @@ export function pavilion(group,model,world){
     world.circle(x+R*Math.sin(a-Math.PI/6),z+R*Math.cos(a-Math.PI/6),.19)
     if(i%3)world.box(x+(A-.017)*Math.sin(a),z+(A-.017)*Math.cos(a),R-.06,.56,a)
   }
-  const paper=new T.MeshStandardMaterial({color:0xf7d498,emissive:0xff9229,roughness:.83})
+  const paper=new T.MeshStandardMaterial({color:0xdfd0b2,emissive:0xf28b2e,roughness:.88})
   for(const part of [...model.children]){
     if(part.name==='PaperShell'){
       const core=new T.InstancedMesh(part.geometry,paper,1)

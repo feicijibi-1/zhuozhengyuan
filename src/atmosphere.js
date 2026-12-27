@@ -572,7 +572,7 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
     tint(sun.color,0xffebd0,0xe2edff,0x8bbafa,0x8bb1da)
     low(sun.color,0xffd088,0xff9e56)
     sun.intensity=(4.35-.72*morning-.92*evening)*(1.-.84*r)*(1.-.72*n)*u.clearSun.value
-    lamps.forEach(mat=>mat.emissiveIntensity= .068+2.55*n+.15*r+.54*evening)
+    lamps.forEach(mat=>mat.emissiveIntensity= .028+2.62*n+.14*r+.58*evening)
   }
   light()
   function update(time,dt,windowsReady=true){

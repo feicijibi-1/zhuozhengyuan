@@ -180,9 +180,9 @@ function fronds(){
       const axis=cross.clone().multiplyScalar(cos(i*tau/3)).addScaledVector(other,sin(i*tau/3))
       for(const [p,r] of [[a,r0],[b,r1]]){
         const j=vertex(p.p.clone().addScaledVector(axis,r),p.flex,32/768,352/384,0)
-        color[3*j]=1.03+.31*p.flex
-        color[3*j+1]=.36+.31*p.flex
-        color[3*j+2]=.19+.14*p.flex
+        color[3*j]=.52+.18*p.flex
+        color[3*j+1]=.44+.18*p.flex
+        color[3*j+2]=.32+.12*p.flex
       }
       const j=start+i*2,k=start+(i+1)%3*2
       indices.push(j,k,k+1,j,k+1,j+1)

@@ -142,3 +142,15 @@
   - 审阅 Round 6A 6 张 1600×900 原图（雨/夜雨云层自然、水/湿地倒影锐利无退化）+ Round 6B 8 景点 5 天候 40 张联系表与 `boat`/`tianquan` 夜景大图。
   - `perf_r10h_r6a` 1080p：晴昼 `44.26–60.00`（`rain22 51.03`、`westGate22 45.45`、`fanBench 46.29` 反超基线），烟雨 `39.21–60.00`（`redbridge 60.00`！+4.24~+7.55 vs 基线），夜雨 `38.15–59.81`（+3.86~+7.78 vs 基线）。
 - **下一轮方向**: Round 7 深挖水岸微环境（`shallows.js`/`pond.js`/`stonebridge.js`）、匾额金箔与木作包浆细节（`inscriptions.js`/`timber-age.js`）、以及冲击低帧机位 `meadow22`/`westGate22`/`fanBench` 晴昼 48–60 / 阴雨 40–60 FPS。
+
+## Round 7（2026-12-27 11:16 – 11:30）
+- **核心改动**:
+  - `src/estate-gate-workshop.js`：新增 `仿古黄铜五金` 金属材质（`metalness .82, roughness .33`），按 `mat.uuid|geo.uuid` 分批渲染门环、铺首、门钉与灯饰铜圈。
+  - `src/pavilion.js`、`src/architecture.js`、`src/atmosphere.js`：晴昼宫灯油纸调为陈旧暖奶油色并降低日间自发光（`.068→.028`），保留并微提夜间/薄暮琥珀暖光（`n: 2.62`, `evening: .58`）。
+  - `src/cypress.js`：仰视柏枝过渡色由橙红收敛为自然橄榄褐（`.52/.44/.32`）。
+  - `src/mist.js`：`reconstructAir` 由 3×3（9-tap）升级为保持中心深度权重的 5-tap 交叉双边滤波。
+- **验证证据**:
+  - 6/6 回归全绿：`lookout-audit --verge`, `borrowed`, `solar-casters --strict`, `solar-step shadow_r10h_r7`（MAE `0`）, `estate-gates`（`materials: 17`）, `estate-check --wear --paths`。
+  - 视觉复核 Round 7A 6 张原图（`doorKnocker`, `curtain`, `rafter` 昼/夜, `westGlass`, `tianquan` 夜）与 Round 7B 5 张晨光/烟雨原图（零条纹、零渗色）。
+  - `perf_r10h_r7b` 1080p：夜雨全 7 机位创新高 `38.47–60.01 FPS`（`redbridge` 夜雨锁死 **60.01 FPS** / 最差帧 `17.0 ms`！较基线 +4.18~+7.98 FPS）；烟雨 `gate`/`meadow22`/`westGate22` 尾帧抖动显著收敛。
+- **下一轮方向**: Round 8 审阅剩余微环境与借景机位（`bridge`, `bridgeClay`, `rainLotus`, `wetland`, `gallerySeat`, `insideLan`, `sand22`, `eastPond22`, `borrow22`, `tower`），继续深挖真实感细节。
