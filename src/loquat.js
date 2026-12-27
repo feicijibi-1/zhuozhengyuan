@@ -51,9 +51,11 @@ function leafSkin(){
 }
 
 function sway(m,blade=false){
+  const prior=m.onBeforeCompile
   const key=m.customProgramCacheKey()
   m.customProgramCacheKey=()=>key+(blade?' loquat leaf':' loquat stem')
-  m.onBeforeCompile=shader=>{
+  m.onBeforeCompile=(shader,renderer)=>{
+    prior?.call(m,shader,renderer)
     bindWind(shader)
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n transformed+=gustAt(position)*(.035*smoothstep(1.28,4.45,position.y)'+
@@ -194,7 +196,33 @@ export function loquat(scene,world){
   }
   const bark=surface('granite',0xffffff,T.DoubleSide)
   bark.name='枇杷园 · 老皮'
-  const fruitSkin=new T.MeshStandardMaterial({name:'枇杷 · 果皮',roughness:.651,vertexColors:true})
+  // Replace smooth stone look with fissured, lenticel-spotted, mossy loquat bark.
+  bark.customProgramCacheKey=()=>'garden:loquat-bark-aged'
+  bark.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vLoqBark;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvLoqBark=(modelMatrix*vec4(transformed,1.)).xyz;'
+    )
+    shader.fragmentShader='varying vec3 vLoqBark;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>',`
+      #include <color_fragment>
+      {
+        float y=vLoqBark.y;
+        float a=atan(vLoqBark.z,vLoqBark.x);
+        float fissure=sin(a*19.+sin(y*6.2+a*2.)*1.8)*.5+.5;
+        float ridge=sin(a*43.-y*3.5)*.5+.5;
+        float lenticel=smoothstep(.86,.97,sin(y*28.+sin(a*7.)*2.4)*cos(a*9.));
+        float rootAO=smoothstep(.0,.35,y);
+        float moss=smoothstep(.3,.78,sin(y*3.1+a*4.2)*.5+.5)*(1.-rootAO*.62);
+        vec3 agedBark=mix(vec3(.23,.18,.14),vec3(.41,.34,.27),fissure*.68+ridge*.32);
+        agedBark=mix(agedBark,vec3(.52,.47,.40),lenticel*.32);
+        agedBark=mix(agedBark,vec3(.20,.26,.14),moss*.48);
+        diffuseColor.rgb*=agedBark*2.35*mix(.64,1.,rootAO);
+      }
+      `
+    )
+  }
+  const fruitSkin=new T.MeshStandardMaterial({name:'枇杷 · 果皮',roughness:.72,vertexColors:true,color:0xe8d9be})
   const seats=meshBatch('石案与鼓凳',stone)
   const stem=meshBatch('斜干与簇枝',sway(bark))
   const crowns=meshBatch('枇杷 · 卷叶',sway(leafSkin(),true))

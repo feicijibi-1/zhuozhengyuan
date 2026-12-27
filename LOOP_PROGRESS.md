@@ -93,3 +93,21 @@
   - `tests/solar-casters.mjs --strict`（桌面 + `--phone`）: **PASS**（495 树 0 异常）。
   - 1080p 烟雨/夜雨全 7 机位提速 **+1.1 至 +5.6 FPS**（砍掉 **4.1–5.2M 三角面/帧**）；晴昼 `41.47–60.00 FPS`。
 - **下一步**: 全套验证（`estate-eye-cpu`、`acoustics`、`distribution`、`solar-step`）→ 阶段八C 生产构建与对照页 → 终极 6 天候 `foot-tour` 实走与离线打包。
+
+## Round 3（2026-12-27 10:14 – 10:38）
+- **核心改动**:
+  - 仅更新 `tools/garden_trees.py` 的 `bark_tile()` 贴图对比度并重建 `models/garden_trees.blend` / `public/models/garden_trees.glb`（49,925,768 bytes，39s，零几何变更）。
+  - `src/tree-assets.js`：将 `vCrown` 计算移至顶点着色器，补全 `mat3(modelMatrix*instanceMatrix)` 实例旋转，合并片元多余 `normalize()`。
+  - `src/penumbra.js`：半影 `width` 由 `0.0072` 收敛至 `0.0058`（上限 `2.46`）。
+  - `src/contact.js`：SSAO 采样由 24 降至 16，等强度缩放 `.087→.1305`。
+  - `src/plantain.js`、`src/leaf-surface.js`：枯鞘褪为风化灰褐，柔和强光芭蕉侧脉条纹。
+  - `src/lotus.js`：荷花粉尖与背光散射收敛自然。
+  - `src/loquat.js`：修复 `sway()` 覆盖 `onBeforeCompile`，为枇杷老皮添加裂纹/皮孔/根际苔藓着色，微调果皮色泽。
+  - `src/terrain.js`、`src/accents.js`、`src/lanterns.js`：强化东园草坡多尺度色温明暗、增强红木桌面髹蜡柔和反光、收敛小飞虹夜间山墙灯晕。
+- **验证证据**:
+  - `lookout-audit.mjs --verge`、`solar-casters.mjs --strict`、`borrowed.mjs`、`estate-check.mjs --wear --paths` 均 exit 0。
+  - `solar-step.mjs shadow_r10h_r3b`：32 机位峰值每通道 MAE `0.000002`，`>12/255` 占比 `0`。
+  - 确诊 `tests/trails.mjs:95` 探针 `(-37.8047, 12.6160)` 撞到既有 `bamboo(-37.5, 13)` 竹竿（非本轮回归）。
+  - 1080p DPR=1 7 机位：`day 42.66–60.00 FPS`，`rain 37.15–58.81 FPS`（+2.2~6.4 vs 基线），`storm 36.56–58.21 FPS`（+2.4~6.2 vs 基线）。
+  - 已目视核验 `perf_r10h_r3a_day`（14 晴昼原图 + `laneShops`/`marbleLan`/`furongRound`/`isle22`）、`iter_r10h_r3a_{dawn,dusk,night,rain,storm}` 5 天候联系表、`iter_r10h_r3b_{day,night,storm}` 对照原图。
+- **下一轮方向**: Round 4 平面水反射微米网格安全剔除冲刺晴昼 50–60 FPS + 精查剩余 8 个重点机位 + 铺装/竹屏/树根林下地被精修。

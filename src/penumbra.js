@@ -47,7 +47,7 @@ const soft=`
   }
   // Keep footing contacts sharp and sampling fast at close range while
   // letting elevated eave/canopy shadows soften smoothly with distance.
-  float width=clamp(1.24+metres*.0072*shadowMapSize.x/142.,1.24,2.58);
+  float width=clamp(1.20+metres*.0058*shadowMapSize.x/142.,1.20,2.46);
   float sum=0.,weight=0.;
   for(int j=-2;j<=2;j++){
     if(abs(float(j)-fraction.y)>=width)continue;

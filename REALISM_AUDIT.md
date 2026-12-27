@@ -71,3 +71,19 @@
   - 晴昼网格版 (`mesh_day.jpg`, 1,363,722 tris / 100 calls)：具有真实法线溶蚀细节、苔藓斑驳、锐利阳光受光面与深腔 AO、真实投影。
   - 晴昼高斯版 (`splat_day.jpg`, 1,356,958 tris / 100 calls)：**严重发雾、发平滑塑胶灰块感**，丢失石灰岩高频颗粒与棱角；因使用烘焙颜色与透明椭圆片，无法接收动态日光阴影与雨天湿润反射（`splat_rain.jpg`/`splat_night.jpg` 下明显与周围动态光照脱节）。
 - **工程决策**: 主漫游**坚决保留精修后的可碰撞网格**（`scholar_rock.glb` 1.25 MB 与 `limestone.glb` 0.85 MB），**不以单图高斯泼溅替换网格**；仅保留 `?view=stone-lab&splat=1` 作为按需实验试样。若未来获取真实多视角高分辨率实拍数据（COLMAP/3DGS 现场扫描）并接入动态重光照与深度排序管线，才值得进一步投入。
+
+## Round 3 视觉复审与新增问题（2026-12-27 10:38）
+- **已验证解决**:
+  - `ridge.jpg` 右侧古松 Alpha 溶解噪点完全消除，`bark_tile()` 重建后树皮裂纹与苔斑层次清晰。
+  - `westGlass.jpg` 留听阁玻璃褪去荧光翡翠绿，呈自然青灰古玻璃反光。
+  - `rearLeaves.jpg` / `bananaNear.jpg` 芭蕉叶转深江南青绿、枯鞘转风化灰褐、顶部强光侧脉条纹显著柔和。
+  - `bench22.jpg` 枇杷老树皮告别平滑 `granite` 管状外观（并修复 `sway()` 覆盖 `onBeforeCompile`），根际暗部扎实。
+  - `lily22.jpg` 荷花粉尖收敛柔和，融入池水与太湖石真实色调。
+  - `tableLan.jpg` 髹蜡红木长桌顶面呈现柔和天光高光。
+  - `redbridge.jpg`（夜/夜雨）小飞虹山墙顶部灯晕收敛自然。
+  - `meadow22.jpg` / `lawnBack.jpg` 东园草坡色温明暗对比增强。
+- **待 Round 4 重点攻关**:
+  1. `laneShops.jpg` / `entryCourtyard.jpg`：东北街及正门广场青石方砖铺地仍偏干净规整，缺乏行人中心磨损光泽与墙根返潮层次。
+  2. `daoyingWood.jpg`：倒影楼竹屏六扇木板色泽偏均一，可增加轻微纵向包浆与每扇冷暖油润差异。
+  3. `ridge.jpg` 前景树根爪部与 `lawnBack.jpg` 右侧大树脚部：根际过渡偏裸露，可在严格不碰路径/视线前提下增强林下地被与苔藓融入。
+  4. `meadow22.jpg` 晴昼中景及 `rain`/`storm` 云层纹理：继续推进晴昼 50–60 FPS 性能优化与剩余 8 个重点机位（`loftSide`, `woodLiu`, `fanBench`, `stonework`, `lanPost`, `hallwater`, `westGate22`, `redbridge`）逐图精检。

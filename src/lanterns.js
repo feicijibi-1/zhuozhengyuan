@@ -23,7 +23,7 @@ function bakeLight(points) {
   }
   for(const {x,y,z} of points){
     if(y>4){
-      stamp(x,z,3.4,[0,.015,.17,.74])
+      stamp(x,z,3.4,[0,.015,.14,.56])
     }else{
       stamp(x,z,3.65,[.26,.19,.11,0])
       stamp(x,z,2.12,[.03,.64,.2,0])

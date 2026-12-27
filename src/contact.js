@@ -39,8 +39,8 @@ void main(){
   float scale=min(.92,.18+z*.115);
   float reach=min(105.,scale/footprint);
   float occ=0.;
-  for(int k=0;k<24;k++){
-    float f=(float(k)+.5)/24.;
+  for(int k=0;k<16;k++){
+    float f=(float(k)+.5)/16.;
     float radius=1.6+reach*f*f;
     vec2 offset=floor(direction*radius+.5)*pixel;
     direction=turn*direction;
@@ -49,7 +49,7 @@ void main(){
     float vertical=(dot(delta,N)-max(.0013,footprint*.27))*inversesqrt(d2);
     occ+=max(0.,vertical-.063)*max(0.,1.-d2/(scale*scale));
   }
-  float ao=max(.34,1.-.087*occ*(1.-smoothstep(26.,48.,z)));
+  float ao=max(.34,1.-.1305*occ*(1.-smoothstep(26.,48.,z)));
   gl_FragColor=vec4(vec3(ao),1.);
 }`
 

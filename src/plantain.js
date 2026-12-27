@@ -105,7 +105,7 @@ export function tingyuPlants(scene,world){
             const b=a+.285*side*(1-.73*t*t)+.042*sin(t*8)
             const w=radius*(1.13-.36*h0+t*(.52-.2*side*side))
             const p=at.clone().add(V(cos(b)*w,h*(h0-.31*t*t)+side*t*.027,sin(b)*w))
-            const k=pt(p,paint(side===1?0x795230:0x936436).multiplyScalar(.62+.43*t))
+            const k=pt(p,paint(side===1?0x4e3c28:0x634d34).multiplyScalar(.48+.36*t))
             if(j&&side>-1)link(k,3)
           }
         }

@@ -78,7 +78,7 @@ export const leafPigment=`
   float freckle=skin.g*damage*leafMask*(.46+.54*detail);
   vec3 tint=diffuseColor.rgb;
   tint*=1.+pale*vec3(.65,.42,.46)+.095*pore;
-  tint*=1.+leafMask*(detail*(.036*major+.072*ridge)+.022*sub+.016*sin(rib*.87));
+  tint*=1.+leafMask*(detail*(.022*major+.042*ridge)+.016*sub+.012*sin(rib*.87));
   // Shift overly bright yellow-green banana blades toward deeper Jiangnan jade green.
   float leafLum=dot(tint,vec3(.2126,.7152,.0722));
   tint=mix(tint,mix(tint,vec3(leafLum),.22)*vec3(.66,.86,.74),leafMask);
@@ -89,7 +89,7 @@ export const leafPigment=`
   if(!gl_FrontFacing)tint*=mix(vec3(1.),vec3(1.06,1.08,1.16),leafMask);
   diffuseColor.rgb=tint;
   float beads=skin.b*leafRainAmount*leafMask*detail;
-  float leafHeight=leafMask*(detail*(.00014*major+.00009*ridge)+.00003*sub+.00072*bevel);
+  float leafHeight=leafMask*(detail*(.00008*major+.00005*ridge)+.00002*sub+.00072*bevel);
   leafHeight+=.00125*beads+.00005*pore+.00009*pale-.00016*freckle;
 `
 

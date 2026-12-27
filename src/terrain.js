@@ -185,18 +185,18 @@ export function terrain(scene,world){
         float lawnPatch=sin(lp.x*.47+lp.y*.31)*.5+.5;
         float fine=sin(lp.x*2.3+sin(lp.y*1.9)*1.4)*cos(lp.y*2.7+cos(lp.x*2.1)*1.1);
         float micro=sin(lp.x*7.9+lp.y*6.3)*cos(lp.y*8.7-lp.x*5.9);
-        // Subtle clover/dry-thatch/moss modulation across open East Garden lawns.
-        vec3 dryTint=vec3(1.06,1.02,.80);
-        vec3 mossTint=vec3(.78,.90,.74);
-        vec3 coolTint=vec3(.88,.96,.90);
-        vec3 blend=mix(mossTint,dryTint,smoothstep(.28,.78,macroA*.6+macroB*.4));
-        blend=mix(blend,coolTint,smoothstep(.52,.92,lawnPatch)*.45);
+        // Stronger clover/dry-thatch/moss modulation across open East Garden lawns.
+        vec3 dryTint=vec3(1.10,1.03,.76);
+        vec3 mossTint=vec3(.72,.85,.69);
+        vec3 coolTint=vec3(.84,.94,.88);
+        vec3 blend=mix(mossTint,dryTint,smoothstep(.24,.80,macroA*.55+macroB*.45));
+        blend=mix(blend,coolTint,smoothstep(.50,.90,lawnPatch)*.52);
         diffuseColor.rgb*=blend;
-        // Suppress bright turf flatness with low-frequency value variation.
-        diffuseColor.rgb*=.91+.14*lawnPatch+.055*fine+.03*micro;
-        // Slightly tame synthetic lime-green lawn saturation.
+        // Break up smooth turf flatness with richer multi-scale value & earth depth.
+        diffuseColor.rgb*=.86+.19*lawnPatch+.075*fine+.045*micro;
+        // Tame synthetic lime-green lawn saturation into mature Jiangnan meadow.
         float lawnLum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lawnLum),.12)*vec3(.96,.97,.92);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lawnLum),.16)*vec3(.94,.95,.89);
       }
       `
     )

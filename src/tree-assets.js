@@ -19,11 +19,13 @@ export function windMaterial(material,kind) {
       vec2 fromWood=uv-vec2(.81,.475);
       float singleBlade=step(.8,uv.x)*step(.0001,dot(fromWood,fromWood));
       vShoot=vec4(hanging,t,1.-step(.8,uv.x),singleBlade);
-      // Local radial direction from crown centroid for macro volume shading.
+      // Local radial direction from crown centroid in view space for macro volume shading.
       vec3 crownOffset=position-vec3(0.,5.4,0.);
       crownOffset.y*=0.82;
       float crownDist=length(crownOffset);
-      vCrown=vec4(crownDist>0.01?normalize(crownOffset):vec3(0.,1.,0.),clamp(crownDist/4.6,0.,1.));
+      vec3 crownLocal=crownDist>0.01?crownOffset/crownDist:vec3(0.,1.,0.);
+      vec3 crownWorld=mat3(modelMatrix*instanceMatrix)*crownLocal;
+      vCrown=vec4(normalize(mat3(viewMatrix)*crownWorld),clamp(crownDist/4.6,0.,1.));
     `,
     reed:`float arm = .034*clamp((uv.y-.13)/.85,0.,1.);`,
     bamboo:`float arm = .038*pow(clamp((uv.y-.13)*1.15,.0,1.),2.);`,
@@ -119,13 +121,12 @@ export function windMaterial(material,kind) {
           float blade=vShoot.w;
           // Blend radial crown normal with local spray normal so distant and
           // mid-range trees read as rounded sunlit volumes from every angle.
-          vec3 crownDirView=normalize(mat3(viewMatrix)*vCrown.xyz);
           float crownShell=vCrown.w;
           float crownCore=smoothstep(.15,.92,vShoot.y);
-          vec3 volumeNormal=normalize(crownDirView*.62+skyward*.58);
-          vec3 cardNormal=normalize(mix(leafSurface,volumeNormal,.42+.24*crownShell));
-          cardNormal=normalize(cardNormal*(.62+.12*lamina+.06*fall)+skyward*(.38+.14*crownCore));
-          normal=normalize(mix(cardNormal,normalize(leafSurface+.28*volumeNormal+.16*skyward),blade));
+          vec3 volumeNormal=vCrown.xyz*.62+skyward*.58;
+          vec3 cardNormal=mix(leafSurface,volumeNormal,.42+.24*crownShell);
+          cardNormal=cardNormal*(.62+.12*lamina+.06*fall)+skyward*(.38+.14*crownCore);
+          normal=normalize(mix(cardNormal,leafSurface+.28*volumeNormal+.16*skyward,blade));
           float lowerFace=smoothstep(-.22,.83,-dot(leafSurface,skyward));
           // Deepen inner-crown self-occlusion while letting sun-kissed shell breathe.
           float canopyAO=mix(.56,1.06,clamp(.18+.36*vShoot.y+.34*crownShell+.24*max(0.,dot(volumeNormal,skyward)),0.,1.));
