@@ -166,3 +166,14 @@
   - `tests/solar-casters.mjs --strict`（桌面与 `--phone` 均 exit 0）
   - `tools/estate-check.mjs --wear --paths`、`tests/lookout-audit.mjs --verge`、`tests/estate-survey.mjs estate-r10h-mid`（**1,860/1,860 导航路线全过**，31 机位全达标）
 - **下一轮方向**: Round 9+ 继续围绕剩余视觉上限深挖（如 `eastArch`/`westArch`/`moon`、荷塘微细节、6 天候对照图册、最终全动线 6 天候 `foot-tour` 实走与离线打包准备）。
+
+## Round 9（2026-12-27 11:45 – 11:58）
+- **审阅完成**:
+  - `estate-r10h-mid` 32 张全园联系表（30 导览点 + `stone-lab` + `welcome`）全线通过。
+  - 放大植被特写（`groveNear`, `willow12`, `pine12`, `obliquePine`）及雨天/借景（`rainGlass`, `rainLotus`, `rainSide`, `runoff`, `borrow22`, `window`）。
+- **代码改动**: `src/atmosphere.js` 为中频水波（`11*q.y`、`22*q.x`）补加 `pixelSpan` 衰减与 `a`/`b` 域扭曲。
+- **验证证据**:
+  - `foot-tour tour_r10h_day --light=day`：**PASS (exit 0)** — 31 站、`1,680.07 m`、`16,247` 帧、墙钟 `6m 02s`、`largest mean change 17.38`、最大离地 `0.111 m`。
+  - `lookout-audit --verge`、`borrowed`、`solar-casters --strict`、`solar-step shadow_r10h_r9`（MAE `0`）全绿 exit 0。
+  - 复核 `rainLotus.jpg` / `hallwater.jpg`：发现前景平静水面约 5–7 px 水平细纹仍存在，排除中频正弦波，列为 **Round 10 首要排查项**。
+- **下一轮方向**: Round 10 精确定位并根除水面水平细纹（二分测试 `water` `mirrorDepth`/`airTarget`/`shadow`/`contact`）+ 继续精修微环境细节并跑其余 5 天候 `foot-tour` 前置测试。

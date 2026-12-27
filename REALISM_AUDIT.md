@@ -135,3 +135,10 @@
 - 审阅 `borrow22`, `gallerySeat`, `wetland`, `sand22`, `eastPond22`, `exit-east`, `exit-south`, `tower`, `rainLotus`, `bridge` 等 10 张原图，全部呈现极高完整度与自然光影。
 - 生产构建与官方三园 10 项测试全部 exit 0（含 `1,860/1,860` 导航路线、桌面与手机 `solar-casters --strict`、`preview` 零错误零警告）。
 - 下一阶段（~11:42–16:30）仍有 **~4h 48m 精修窗口** + **~2h 终极验收打包窗口（~16:30–18:36）**，聚焦：`garden_trees.glb` 外景树种/远景层次、水岸与荷塘雨天细节、全套 36–48 组新旧对照图册、以及后续 `foot-tour` 6 天候连续实走。
+
+## Round 9 深度复审（2026-12-27 11:58）
+- **`estate-r10h-mid` 32 张全园联系表**: 30 导览点 + `stone-lab` + `welcome` 全线协调自然，无悬浮、无破面、无过曝。
+- **植被放大特写** (`groveNear`, `willow12`, `pine12`, `obliquePine`): 分叉自然、树皮苔纹真实、柳丝垂落流畅、无纸片感。
+- **雨天细节与借景** (`rainGlass`, `rainLotus`, `rainSide`, `runoff`, `borrow22`, `window`): 窗格蓝玻璃、北寺塔框景、屋檐雨水与荷塘雨意极佳。
+- **新发现待 Round 10 根治**:
+  - `rainLotus.jpg`（烟雨）与 `hallwater.jpg`（晨光）前景平静浅色水面仍出现约 5–7 px 间距的极细微水平条纹（排除 `sin(11*q.y)` / `sin(22*q.x)`，待 Round 10 逐项开关 `mirrorDepth` / `airTarget` / `shadowBias` / `contact` `compose` 精确定位根因并根除！）。

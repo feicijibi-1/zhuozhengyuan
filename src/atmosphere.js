@@ -222,8 +222,9 @@ void main(){
   float crisp=1.-smoothstep(.008,.048,pixelSpan);
   float collar=(1.-smoothstep(.002,.04,clearance))*crisp;
   float cover=shore.r;
-  n+=vec2(.51,1.)*.007*sin(11.*q.y+9.*b+time*2.65+3.*a);
-  n+=vec2(-.69,.54)*.008*sin(22.*q.x+13.*a-time*3.2);
+  float midFade=1.-smoothstep(.032,.11,pixelSpan);
+  n+=vec2(.51,1.)*.0065*sin(11.*q.y+9.*b+time*2.65+3.4*a)*midFade;
+  n+=vec2(-.69,.54)*.0072*sin(22.*q.x+13.*a+2.2*b-time*3.2)*midFade;
   // Short wind waves are distributed in patches. Filter out frequencies
   // that cannot fit a pixel at grazing angles.
   vec4 phase=vec4(17.58,25.44,42.55,58.82)*q.x+vec4(-2.6,8.4,-16.2,11.4)*q.y;
