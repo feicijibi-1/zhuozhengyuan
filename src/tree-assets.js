@@ -24,7 +24,8 @@ export function windMaterial(material,kind) {
       crownOffset.y*=0.82;
       float crownDist=length(crownOffset);
       vec3 crownLocal=crownDist>0.01?crownOffset/crownDist:vec3(0.,1.,0.);
-      vec3 crownWorld=mat3(modelMatrix*instanceMatrix)*crownLocal;
+      mat3 basis=mat3(modelMatrix*instanceMatrix);
+      vec3 crownWorld=basis*crownLocal;
       vCrown=vec4(normalize(mat3(viewMatrix)*crownWorld),clamp(crownDist/4.6,0.,1.));
     `,
     reed:`float arm = .034*clamp((uv.y-.13)/.85,0.,1.);`,
@@ -43,7 +44,6 @@ export function windMaterial(material,kind) {
       #endif
   ` : ''
   const motion=crown ? `
-      mat3 basis=mat3(modelMatrix*instanceMatrix);
       vec3 scale2=vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]));
       // Gusts propagate down a hanging shoot. Keep the free edge lively
       // while the weight of the entire shoot keeps its upward travel small.

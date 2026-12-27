@@ -98,3 +98,16 @@
 - **下一轮（Round 5）可继续突破**:
   1. 分通道精确剖析 1080p `day` 距 60 Hz (`16.67 ms`) 仅差的 2–4 ms 瓶颈（如 `叠石与驳岸` 1.65M tris 按距离分批/视锥剔除、`mist.js` 体积光采样、`contact.js` 后处理）。
   2. 东园/中园细节生态：`rain`/`storm` 天空高云纹理自然度、`lawnBack.jpg` 远端大树基部点缀、以及剩余 30 导览点全覆盖抽检（`shuxiang`, `tianquan`, `linglong`, `canglang`, `yiliang`, `taying`, `wave`, `bonsai`, `haitang`, `pipa`）。
+
+## Round 5 视觉复审（2026-12-27 11:00）
+- **全部 30 个导览点重点晴昼机位已 100% 完成高清原图审阅**（本轮补检 `shuxiang`, `tianquan`, `bonsai`, `boat`, `canglang`, `yiliang`, `taying`, `wave`, `linglong`, `haitang`, `pipa`, `zhuiyun`）。
+- **已验证解决**:
+  - `tianquan.jpg` & `taying.jpg`：Blender 重建 `estate.glb` 柔化天泉亭（`.443/.491→.340/.370`）与塔影亭（`.608→.455`）陡直翼角，轮廓更舒展流畅。
+  - `boat.jpg`：香洲二层橙色横板（`boat_upper`）收敛为温润栗壳色，融入梁柱体系。
+  - `bonsai.jpg`：盆景园浅釉盆增加窑变釉斑驳、口沿微旧与盆脚返潮暗部。
+  - `pipa.jpg`：复核 Round 3B 枇杷老树皮修复在远景构图中同样扎实自然。
+  - Round 5A（`1152×768` 平面水反射 + `0.58×` 双边 SSAO）在 `dawnbridge`/`hallwater`/`isle22`/`canglang`/`lily22` 零肉眼退化，全 21 组提速 +1.0~2.6 FPS。
+- **下一轮（Round 6）可突破方向**:
+  1. 尝试在 1080p `day` 再压 1–2 ms（如 `pavement-mirror.js`、`mist.js`、`atmosphere.js` 天空云层条纹与性能、`contact.js` 后处理）。
+  2. 核查 6 天候全景一致性（`dawn`/`dusk`/`night`/`rain`/`storm` 新增 `shuxiang`, `tianquan`, `boat`, `canglang`, `taying`, `bonsai`, `zhuiyun`, `loftSide` 等机位抽检）。
+  3. 进一步提升东园大草坡远景过渡、水岸碎石与枯叶微细节。

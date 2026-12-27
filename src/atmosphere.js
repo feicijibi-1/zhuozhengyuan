@@ -413,7 +413,7 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
   scene.fog=mist
   const rain=rainfall(renderer,u,roofMap,small)
   const water=new Water(new T.PlaneGeometry(264,116),{
-    textureWidth:small?640:1536, textureHeight:small?576:1024, fog:true,
+    textureWidth:small?640:1152, textureHeight:small?576:768, fog:true,
     sunDirection:fromSun
   })
   water.rotation.x=-Math.PI/2

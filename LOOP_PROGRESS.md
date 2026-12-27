@@ -121,3 +121,13 @@
   - 逐图审阅全部剩余 8 个重点晴昼机位 + Round 4A 6 张倒影对照 + Round 4B 6 张精修原图（0 缺漏、0 阻挡）。
   - `perf_r10h_r4a` 1080p：再砍 100–355k tris/帧，`fanBench` 晴昼最差帧 `50.0→33.5 ms`、夜雨 `66.4→50.3 ms`；确诊剩余瓶颈为距 60 Hz 仅差 2–4 ms 的像素/通道开销。
 - **下一轮方向**: Round 5 覆盖其余 10+ 导览点（香洲/秫香馆/天泉亭/玲珑馆/沧浪亭/宜两亭/塔影亭/海棠春坞/枇杷园/盆景园等）视觉精检 + 精确剖析 2–4 ms 渲染通道冲击 1080p 晴昼 50–60 FPS。
+
+## Round 5（2026-12-27 10:50 – 11:00）
+- **核心改动**:
+  - Round 5A：`src/atmosphere.js` 平面水反射 `1536×1024 → 1152×768`（像素减 43.75%）；`src/tree-assets.js` 顶点着色器复用 `mat3 basis` 避免重复 `mat4*mat4`；`src/contact.js` 双边 SSAO `0.67 → 0.58`。
+  - Round 5B：`tools/estate.py` 柔化天泉亭（`.443/.491→.340/.370`）与塔影亭（`.608→.455`）陡直翼角，重建 `models/estate.blend` & `public/models/estate.glb`（16.43 MB，40s）；`src/joinery.js` 收敛香洲 `boat_upper` 横板亮度与饱和度；`src/penjing.js` 增加盆景窑变釉斑驳与盆脚返潮暗部。
+- **验证证据**:
+  - 7/7 回归全绿：`estate-layout`, `estate-gates`, `estate-check --wear --paths`, `lookout-audit --verge`, `borrowed`, `solar-casters --strict`, `solar-step shadow_r10h_r5`（MAE `0`, `>12/255: 0`）。
+  - 全部 30 个导览点晴昼高清原图已 100% 审阅；Round 5A 5 张倒影/SSAO 对照零退化；Round 5B 5 张原图（`tianquan`, `taying`, `boat`, `bonsai`, `pipa`）逐图验收通过。
+  - `perf_r10h_r5a` 1080p：全 21 行提速 +1.00~+2.55 FPS；晴昼 `43.66–60.00`、烟雨 `38.55–59.81`（+3.58~+7.36 vs 基线）、夜雨 `37.88–59.41`（+3.86~+7.38 vs 基线）。
+- **下一轮方向**: Round 6 冲刺晴昼 50–60 FPS + `rain`/`storm` 高云柔和度 + 扩检其余导览点的晨/暮/夜/雨/夜雨表现。

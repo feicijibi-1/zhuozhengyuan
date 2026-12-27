@@ -381,7 +381,7 @@ def pinnacle(m, count, drum=False):
         crown(top,4.082,r,.051,2.334,.515)
     elif drum:
         r = 1.51
-        crown(h,outer,radius,r-.054,.956,.443)
+        crown(h,outer,radius,r-.054,.956,.340)
         y0 = h+1.056
         top = y0+.674
         m.section('重檐 · 八角透窗')
@@ -393,9 +393,10 @@ def pinnacle(m, count, drum=False):
             n = 4 if m.far else 8
             for j in range(1,n):
                 m.beam([p.lerp(q,j/n)*r+UP*level for level in [y0+.077,top-.046]],.021,.026)
-        crown(top,2.623,r,.063,1.737,.491)
+        crown(top,2.623,r,.063,1.737,.370)
     else:
-        crown(h,outer,radius,.061,2.148 if count==8 else 2.09,.608)
+        sweep=.455 if m.site=='taying' else .520
+        crown(h,outer,radius,.061,2.148 if count==8 else 2.09,sweep)
 
 
 def fan_screen(m,z,w,h):

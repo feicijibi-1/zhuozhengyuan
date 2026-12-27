@@ -28,6 +28,12 @@ export async function loadJoinery() {
     if (glass) glaze(mesh)
     else if (mesh.material.map) mesh.material.map.anisotropy = 4
     const base = glass ? mesh.name.slice(0, -6) : mesh.name
+    // Harmonize Xiangzhou upper timber spandrel panel with aged chestnut joinery.
+    if (!glass && base === 'boat_upper' && mesh.material?.color) {
+      mesh.material = mesh.material.clone()
+      mesh.material.color.multiply(new T.Color(0xbfa28d))
+      mesh.material.roughness = Math.max(mesh.material.roughness ?? .6, .66)
+    }
     if (!templates.has(base)) templates.set(base, [])
     templates.get(base).push({ geometry: mesh.geometry, material: mesh.material, glass })
   })
