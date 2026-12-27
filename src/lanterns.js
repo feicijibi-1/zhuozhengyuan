@@ -23,10 +23,10 @@ function bakeLight(points) {
   }
   for(const {x,y,z} of points){
     if(y>4){
-      stamp(x,z,3.4,[0,.015,.14,.56])
+      stamp(x,z,3.4,[0,.01,.09,.44])
     }else{
-      stamp(x,z,3.65,[.26,.19,.11,0])
-      stamp(x,z,2.12,[.03,.64,.2,0])
+      stamp(x,z,3.65,[.22,.16,.07,0])
+      stamp(x,z,2.12,[.025,.54,.12,0])
     }
   }
   const map=new T.DataTexture(pixels,w,h)
@@ -68,10 +68,10 @@ function illuminate(material,field,night){
         light=mix(light,samples.b,smoothstep(2.55,4.2,y));
         light=mix(light,samples.a,smoothstep(4.2,6.5,y));
         light*=smoothstep(-.36,.11,y)*(1.-smoothstep(6.6,7.6,y));
-        vec3 amber=vec3(1.,.375,.097);
-        totalEmissiveRadiance+=uLampNight*amber*light*(diffuseColor.rgb*1.23+vec3(.057));
+        vec3 amber=vec3(1.,.345,.082);
+        totalEmissiveRadiance+=uLampNight*amber*light*(diffuseColor.rgb*1.02+vec3(.042));
         ${windowPane?`
-          float paper=.19+.38*light+.085*cos((y-1.62)*1.76);
+          float paper=.23+.36*light+.085*cos((y-1.62)*1.76);
           totalEmissiveRadiance+=uLampNight*amber*paper;
         `:''}
       }
@@ -126,7 +126,7 @@ function softHalo(points,night){
       uniform float intensity;
       void main(){
         float strength=texture2D(mask,st).r;
-        gl_FragColor=vec4(mix(vec3(1.,.39,.10),vec3(1.,.81,.46),strength),strength*.49*fade*intensity);
+        gl_FragColor=vec4(mix(vec3(1.,.35,.085),vec3(1.,.77,.42),strength),strength*.39*fade*intensity);
       }`
   })
   const halos=new T.InstancedMesh(new T.PlaneGeometry(),material,points.length)

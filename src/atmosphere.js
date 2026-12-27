@@ -564,16 +564,16 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
     // Clearer Jiangnan afternoon air so midground trees (25–50 m) keep crisp
     // depth contrast instead of washing into milky green-grey haze.
     mist.density=.0024+.0195*r+.0046*n+.0054*morning+.0036*evening
-    tint(hemi.color,0xd8e8ff,0xcedeee,0x7698d8,0x748fb4)
-    tint(hemi.groundColor,0xaeb9a4,0xa5adb6,0x856f89,0x6a6e7f)
+    tint(hemi.color,0xd8e8ff,0xcedeee,0x7090d4,0x708bb0)
+    tint(hemi.groundColor,0xaeb9a4,0xa5adb6,0x6c6e80,0x606678)
     low(hemi.color,0xdaf1ff,0xbecbff)
     low(hemi.groundColor,0xcab79a,0xae8978)
     hemi.intensity=(0.94+.56*r)*(1.-.31*n-.03*morning-.20*evening)
     scene.environmentIntensity=(.46-.075*r)*(1.-.92*n-.24*morning-.56*evening)
-    tint(sun.color,0xffebd0,0xe2edff,0x8bbafa,0x8bb1da)
+    tint(sun.color,0xffebd0,0xe2edff,0x99bef2,0x8bb1da)
     low(sun.color,0xffd088,0xff9e56)
     sun.intensity=(4.35-.72*morning-.92*evening)*(1.-.84*r)*(1.-.72*n)*u.clearSun.value
-    lamps.forEach(mat=>mat.emissiveIntensity= .028+2.62*n+.14*r+.58*evening)
+    lamps.forEach(mat=>mat.emissiveIntensity= .028+2.28*n+.14*r+.52*evening)
   }
   light()
   function update(time,dt,windowsReady=true){

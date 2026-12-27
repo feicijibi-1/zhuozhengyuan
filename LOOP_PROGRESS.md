@@ -177,3 +177,18 @@
   - `lookout-audit --verge`、`borrowed`、`solar-casters --strict`、`solar-step shadow_r10h_r9`（MAE `0`）全绿 exit 0。
   - 复核 `rainLotus.jpg` / `hallwater.jpg`：发现前景平静水面约 5–7 px 水平细纹仍存在，排除中频正弦波，列为 **Round 10 首要排查项**。
 - **下一轮方向**: Round 10 精确定位并根除水面水平细纹（二分测试 `water` `mirrorDepth`/`airTarget`/`shadow`/`contact`）+ 继续精修微环境细节并跑其余 5 天候 `foot-tour` 前置测试。
+
+
+## Round 10（2026-12-27 12:03 – 13:56）
+- **水面条纹根因定位与根除**:
+  - 单变量 A/B 测试证实：`src/mist.js` 5-tap `reconstructAir` 并非条纹来源；根因是 `src/contact.js` `0.58×` 降采样 `mask` 与全分辨率 `zMap` 像素网格错位在掠射平静水面上产生的水平周期条纹。
+  - 修复：恢复 `mask` 为全分辨率 1:1 对齐（保留 16-tap 采样），在 `rainLotus`/`hallwater`/`canglang`（烟雨）与 `hallwater`/`dawnbridge`（晨光）5 机位全分辨率实测彻底消除所有水面水平条纹。
+- **未深审昼间/黄昏/夜间全景审查与定点精修**:
+  - 抓取并审查昼间 12 张未深审机位（`eastArch`, `westArch`, `wallPine`, `eastcourt`, `street`, `moon`, `farPine`, `fineElm`, `bridgeClay`, `endTile`, `willow12`, `pine12`）、黄昏 8 张、夜间 6 张原图及联系表。
+  - `src/lanterns.js`：收敛 `bakeLight()` 高度层溢出并微调 `illuminate()` 粉墙漫反射吸收与 `softHalo` 羽化透明度，消除小飞虹山墙与正门灯笼过曝平光；小幅提升窗棂纸光基底（`.19→.23`）让香洲二层夜景透出温和室内灯意。
+  - `src/atmosphere.js`：微调夜间月光天光/地光色温（更自然清冷蓝灰，降低树冠偏绿感）并收敛灯笼夜/暮自发光峰值（`2.62→2.28`, `.58→.52`）。
+  - `src/estate-arrival.js`：收敛东门检票机反光与指示灯亮度，压沉石座接地色度，使前台检票台自然融入院落。
+- **验证证据**:
+  - 4/4 回归全绿：`lookout-audit --verge`（`bad: 0`, `floating: 0`）、`solar-casters --strict`（495 树 `0` 漂移）、`sky-dome dome`（`drift 0`）、`water-depth`（全线 P95 ≤ 0.793 mm）。
+  - `perf_r10h_r10_{day,rain,storm}` 1080p DPR=1：晴昼 `43.26–60.00`、烟雨 `38.27–59.80`（+3.59~+7.35 vs 基线）、夜雨 `37.35–59.41`（+3.59~+7.38 vs 基线），0 error / 0 warning。
+- **下一轮方向**: Round 11 深审室内工艺、驳岸青石、东园草坡与街巷微细节（12 机位），实施前 3 项定点写实优化并验证回归。

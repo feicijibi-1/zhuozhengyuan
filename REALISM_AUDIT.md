@@ -142,3 +142,13 @@
 - **雨天细节与借景** (`rainGlass`, `rainLotus`, `rainSide`, `runoff`, `borrow22`, `window`): 窗格蓝玻璃、北寺塔框景、屋檐雨水与荷塘雨意极佳。
 - **新发现待 Round 10 根治**:
   - `rainLotus.jpg`（烟雨）与 `hallwater.jpg`（晨光）前景平静浅色水面仍出现约 5–7 px 间距的极细微水平条纹（排除 `sin(11*q.y)` / `sin(22*q.x)`，待 Round 10 逐项开关 `mirrorDepth` / `airTarget` / `shadowBias` / `contact` `compose` 精确定位根因并根除！）。
+
+
+## Round 10 视觉复审（2026-12-27 13:56）
+- **前景水面水平条纹彻底根除**: 经单变量 A/B 确认根因为 `src/contact.js` `0.58×` 降采样 `mask` 与 `zMap` 像素网格错位；恢复 1:1 全分辨率 `mask`（保留 16-tap）后，`rainLotus`/`hallwater`/`canglang`（烟雨）与 `hallwater`/`dawnbridge`（晨光）5 机位全分辨率水面丝滑自然，零水平条纹。
+- **昼间未审机位复核**: `bridgeClay`、`endTile`、`moon`、`street`、`eastArch`、`westArch`、`farPine`、`willow12` 表现极佳（瓦当滴水苔斑、椽头木纹、月洞门墙脚青苔极具实拍质感）。
+- **夜景与东门精修通过**:
+  - `redbridge`（夜）与 `gate`（夜）：山墙粉白墙不再被灯晕烤成平橘红，宫灯保留灯筋透光纹理。
+  - `boat`（夜）与 `hallwater`（夜）：香洲二层纸窗透出温和室内暖光，树冠月色更清冷自然。
+  - `eastcourt`（昼）：检票台压沉青石台座并收敛机箱明度，与兰雪堂门庭融为一体。
+- **待后续阶段推进**: Round 11 室内/驳岸/东园草坡/街巷精修、六天候全量 `solar-step` + `foot-tour` 全动线实走验收、48 组新旧同机位对照库、实景照片对照报告、最终发布验收与离线单文件/压缩包交付。

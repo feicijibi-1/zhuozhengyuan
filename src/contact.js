@@ -316,9 +316,8 @@ export function contactPass(renderer,camera,water,sun,field) {
     renderer.getDrawingBufferSize(size)
     target.setSize(size.x,size.y)
     if(!compact){
-      const mw=Math.max(1,Math.round(size.x*.58)),mh=Math.max(1,Math.round(size.y*.58))
-      mask.setSize(mw,mh)
-      aoPixel.value.set(1/mw,1/mh)
+      mask.setSize(size.x,size.y)
+      aoPixel.value.set(1/size.x,1/size.y)
     }
     pixel.value.set(1/size.x,1/size.y)
     const proj=camera.projectionMatrix.elements
