@@ -180,23 +180,27 @@ export function terrain(scene,world){
       #include <color_fragment>
       {
         vec2 lp=vLawnWorld.xz;
-        float macroA=sin(lp.x*.13+.7*cos(lp.y*.11))*.5+.5;
-        float macroB=cos(lp.y*.19-.5*sin(lp.x*.17+1.4))*.5+.5;
-        float lawnPatch=sin(lp.x*.47+lp.y*.31)*.5+.5;
+        float warpX=lp.x+3.1*sin(lp.y*.17+.6)+1.4*cos(lp.y*.41-.9);
+        float warpY=lp.y+2.8*cos(lp.x*.14-.4)+1.3*sin(lp.x*.37+.8);
+        float macroA=sin(warpX*.13+.75*cos(warpY*.11))*.5+.5;
+        float macroB=cos(warpY*.19-.6*sin(warpX*.17+1.4))*.5+.5;
+        float lawnPatch=sin(warpX*.39+cos(warpY*.29)*1.3)*.5+.5;
         float fine=sin(lp.x*2.3+sin(lp.y*1.9)*1.4)*cos(lp.y*2.7+cos(lp.x*2.1)*1.1);
         float micro=sin(lp.x*7.9+lp.y*6.3)*cos(lp.y*8.7-lp.x*5.9);
+        float earthPocket=smoothstep(.66,.95,macroA*(1.-macroB)*2.1);
         // Stronger clover/dry-thatch/moss modulation across open East Garden lawns.
-        vec3 dryTint=vec3(1.10,1.03,.76);
-        vec3 mossTint=vec3(.72,.85,.69);
-        vec3 coolTint=vec3(.84,.94,.88);
-        vec3 blend=mix(mossTint,dryTint,smoothstep(.24,.80,macroA*.55+macroB*.45));
-        blend=mix(blend,coolTint,smoothstep(.50,.90,lawnPatch)*.52);
+        vec3 dryTint=vec3(1.06,1.00,.74);
+        vec3 mossTint=vec3(.66,.80,.62);
+        vec3 coolTint=vec3(.78,.91,.82);
+        vec3 blend=mix(mossTint,dryTint,smoothstep(.22,.78,macroA*.55+macroB*.45));
+        blend=mix(blend,coolTint,smoothstep(.45,.88,lawnPatch)*.58);
+        blend=mix(blend,vec3(.76,.74,.58),earthPocket*.28);
         diffuseColor.rgb*=blend;
         // Break up smooth turf flatness with richer multi-scale value & earth depth.
-        diffuseColor.rgb*=.86+.19*lawnPatch+.075*fine+.045*micro;
-        // Tame synthetic lime-green lawn saturation into mature Jiangnan meadow.
+        diffuseColor.rgb*=.81+.24*lawnPatch+.095*fine+.06*micro;
+        // Mature Jiangnan meadow: slightly deeper, less pale olive-tan under midday sun.
         float lawnLum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lawnLum),.16)*vec3(.94,.95,.89);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lawnLum),.14)*vec3(.90,.94,.85);
       }
       `
     )

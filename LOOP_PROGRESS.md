@@ -192,3 +192,16 @@
   - 4/4 回归全绿：`lookout-audit --verge`（`bad: 0`, `floating: 0`）、`solar-casters --strict`（495 树 `0` 漂移）、`sky-dome dome`（`drift 0`）、`water-depth`（全线 P95 ≤ 0.793 mm）。
   - `perf_r10h_r10_{day,rain,storm}` 1080p DPR=1：晴昼 `43.26–60.00`、烟雨 `38.27–59.80`（+3.59~+7.35 vs 基线）、夜雨 `37.35–59.41`（+3.59~+7.38 vs 基线），0 error / 0 warning。
 - **下一轮方向**: Round 11 深审室内工艺、驳岸青石、东园草坡与街巷微细节（12 机位），实施前 3 项定点写实优化并验证回归。
+
+
+## Round 11（2026-12-27 13:56 – 14:07）
+- **12 机位室内/木作/驳岸/东园草坡/街巷审查与前 3 项精修**:
+  - 抓取并审查 `insideLan`, `tableLan`, `marbleLan`, `daoyingWood`, `woodLiu`, `stonework`, `eastPond22`, `sand22`, `lawnBack`, `meadow22`, `nextHill`, `laneShops` 联系表与高清原图。
+  - `src/terrain.js`：为 `lawnPatch` 东园草坡加入域扭曲（`warpX`/`warpY`）与土窝（`earthPocket`），彻底消除斜向正弦条带，并深化苔斑/枯草与成熟冷绿草色层次。
+  - `src/estate-panels.js`：为屏门竹画/漆雕补充纵向细木漆纹、上下边框包浆渐变与更扎实的凹刻 AO 及高光粗糙度对比。
+  - `src/estate-forecourt.js`：强化前街青石板个体矿物色差、宽尺踩踏磨损与湿苔接触过渡。
+- **验证证据**:
+  - 6 张前后对照原图复核（`lawnBack`, `meadow22`, `nextHill`, `daoyingWood`, `insideLan`, `laneShops`）均获肉眼可见提升，零伪影。
+  - 5/5 回归全绿：`lookout-audit --verge`（`bad: 0`, `floating: 0`）、`solar-casters --strict`（495 树 `0` 漂移）、`sky-dome dome`（`drift 0`）、`water-depth`（全线 P95 ≤ 0.793 mm）、`solar-step shadow_r10h_r11 --light=day`（32 组峰值 MAE `0.00000226`，跳变 `0%`）。
+  - `perf_r10h_r11_{day,rain,storm}` 1080p DPR=1：晴昼 `43.26–60.00`、烟雨 `37.88–59.61`（+3.25~+7.16 vs 基线）、夜雨 `36.56–58.02`（+3.29~+5.99 vs 基线），0 error / 0 warning。
+- **下一轮方向**: Round 12 启动全 6 天候 `solar-step`（192 组阴影刷新校验）与剩余 5 天候 `foot-tour` 连续全动线实走（`dawn`/`dusk`/`night`/`rain`/`storm`），随后制作 48 组同机位新旧对照库与实景照片对照报告。
