@@ -154,3 +154,15 @@
   - 视觉复核 Round 7A 6 张原图（`doorKnocker`, `curtain`, `rafter` 昼/夜, `westGlass`, `tianquan` 夜）与 Round 7B 5 张晨光/烟雨原图（零条纹、零渗色）。
   - `perf_r10h_r7b` 1080p：夜雨全 7 机位创新高 `38.47–60.01 FPS`（`redbridge` 夜雨锁死 **60.01 FPS** / 最差帧 `17.0 ms`！较基线 +4.18~+7.98 FPS）；烟雨 `gate`/`meadow22`/`westGate22` 尾帧抖动显著收敛。
 - **下一轮方向**: Round 8 审阅剩余微环境与借景机位（`bridge`, `bridgeClay`, `rainLotus`, `wetland`, `gallerySeat`, `insideLan`, `sand22`, `eastPond22`, `borrow22`, `tower`），继续深挖真实感细节。
+
+## Round 8（2026-12-27 11:33 – 11:42）
+- **核查结论**: 确认 14 座园内大厅门环本就为独立金属铜件材质（`timber-age.js:360` 已豁免 `metalness>.1`），`shallows.js` 卵石河床与水下折射完好，无需强改。
+- **中盘全套生产构建与官方三园验收（10/10 exit 0，零报错零警告）**:
+  - `npm.cmd run build`（2.30s，16 pairs 1920px）
+  - `tests/distribution.mjs`（55 public assets / 142,868,810 B / 14 Blender+GLB pairs / 8 compressed fields / 6 window atlases / 19 lookouts 全匹配）
+  - `tests/preview.mjs`（WebGL2 / GLBs / 地图 / 行走 / 天气 / 音效 / 触控，零错误零警告）
+  - `tests/scene-entry.mjs`（6 组 web vs offline 入口一致）
+  - `tests/acoustics.mjs`（离线音频/空间混响/脚步/天气/静音 OK）
+  - `tests/solar-casters.mjs --strict`（桌面与 `--phone` 均 exit 0）
+  - `tools/estate-check.mjs --wear --paths`、`tests/lookout-audit.mjs --verge`、`tests/estate-survey.mjs estate-r10h-mid`（**1,860/1,860 导航路线全过**，31 机位全达标）
+- **下一轮方向**: Round 9+ 继续围绕剩余视觉上限深挖（如 `eastArch`/`westArch`/`moon`、荷塘微细节、6 天候对照图册、最终全动线 6 天候 `foot-tour` 实走与离线打包准备）。

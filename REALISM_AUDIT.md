@@ -130,3 +130,8 @@
 - **待 Round 8+ 继续推进**（仍有 ~7h 06m）:
   - 审阅并打磨其余近景与空间体验机位（`bridge`, `bridgeClay`, `rainLotus`, `rainGlass`, `wetland`, `gallerySeat`, `insideLan`, `sand22`, `eastPond22`, `stepPond`, `moon`, `borrow22`）。
   - 重点排查水岸过渡、雨滴击水、远景借景北寺塔（`borrow22`/`tower`）以及 `eastcourt`/`street` 的层次感与微细节。
+
+## Round 8 中盘验收汇总（2026-12-27 11:42）
+- 审阅 `borrow22`, `gallerySeat`, `wetland`, `sand22`, `eastPond22`, `exit-east`, `exit-south`, `tower`, `rainLotus`, `bridge` 等 10 张原图，全部呈现极高完整度与自然光影。
+- 生产构建与官方三园 10 项测试全部 exit 0（含 `1,860/1,860` 导航路线、桌面与手机 `solar-casters --strict`、`preview` 零错误零警告）。
+- 下一阶段（~11:42–16:30）仍有 **~4h 48m 精修窗口** + **~2h 终极验收打包窗口（~16:30–18:36）**，聚焦：`garden_trees.glb` 外景树种/远景层次、水岸与荷塘雨天细节、全套 36–48 组新旧对照图册、以及后续 `foot-tour` 6 天候连续实走。
