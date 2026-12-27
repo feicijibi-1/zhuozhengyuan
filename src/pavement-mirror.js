@@ -25,11 +25,13 @@ export function pavementMirror(pond,compact){
     if(-direction[9]>Math.sin(.5*camera.getEffectiveFOV()*Math.PI/180)+.014)return
     if(valid&&level.value===deck&&projection.equals(camera.projectionMatrix)){
       const dt=now-last
-      if(matrix.equals(camera.matrixWorld)&&dt>=0&&dt<.16)return
-      if(compact&&dt>0&&dt<.049){
+      if(matrix.equals(camera.matrixWorld)&&dt>=0&&dt<.18)return
+      // Reuse the blurred wet-pavement reflection briefly during gentle pans
+      // on both desktop and mobile to prevent double-rendering millions of tris.
+      if(dt>0&&dt<(compact?.055:.034)){
         const e=matrix.elements
         const turn=e[8]*direction[8]+e[9]*direction[9]+e[10]*direction[10]
-        if(turn>.998&&Math.hypot(e[12]-direction[12],e[14]-direction[14])<.09)return
+        if(turn>.996&&Math.hypot(e[12]-direction[12],e[14]-direction[14])<.11)return
       }
     }
     level.value=deck
@@ -37,6 +39,18 @@ export function pavementMirror(pond,compact){
     plane.updateMatrixWorld(true)
     const visible=pond.visible
     pond.visible=false
+    // Skip low groundcover and aquatic lotus/pads in the blurred 9-tap
+    // wet-pavement reflection where they are occluded or sub-pixel.
+    const hidden=[]
+    for(const child of scene.children){
+      if(!child.visible)continue
+      const n=child.name||''
+      if(n.startsWith('林下 · ')||n.startsWith('lotus-')){
+        hidden.push(child)
+        child.visible=false
+      }
+    }
+    scene.userData.pavementMirror=true
     try{
       plane.onBeforeRender(renderer,scene,camera)
       matrix.copy(camera.matrixWorld)
@@ -45,6 +59,8 @@ export function pavementMirror(pond,compact){
       valid=true
       pond.userData.pavementReflections++
     }finally{
+      scene.userData.pavementMirror=false
+      for(const child of hidden)child.visible=true
       pond.visible=visible
     }
   }

@@ -44,8 +44,8 @@ const glass=expanded=>`
     float clean=1.-blue-shell;
     float facing=clamp(abs(dot(V,N)),0.,1.);
     float film=rainSky*exterior*front*(.54+.46*waviness.z)*(1.-block);
-    float fresnel=(.065+.015*film+.78*pow(1.-facing,5.))*(1.-.67*shell);
-    float alpha=dot(vec3(clean,shell,blue),vec3(.132,.47,.62))+.033*film;
+    float fresnel=(.082+.018*film+.79*pow(1.-facing,4.6))*(1.-.58*shell);
+    float alpha=dot(vec3(clean,shell,blue),vec3(.138,.46,.60))+.035*film;
     // Match the dye of the blue-violet lozenges even when the lanterns
     // behind them are glowing. The garden probe replaces the generic HDRI.
     vec3 transmission=reflectedLight.indirectDiffuse+reflectedLight.directDiffuse;

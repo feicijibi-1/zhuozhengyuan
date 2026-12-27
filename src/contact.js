@@ -243,12 +243,13 @@ export function contactPass(renderer,camera,water,sun,field) {
     colorSpace:hdr?T.LinearSRGBColorSpace:T.SRGBColorSpace,
     type:hdr?T.HalfFloatType:T.UnsignedByteType,generateMipmaps:false
   })
-  const mask=new T.WebGLRenderTarget(1,1,{depthBuffer:false,format:T.RedFormat})
+  const mask=new T.WebGLRenderTarget(1,1,{depthBuffer:false,format:T.RedFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+  const aoPixel={value:new T.Vector2()}
   const material=(fragmentShader,uniforms)=>new T.ShaderMaterial({
     vertexShader:'varying vec2 st; void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader,depthTest:false,depthWrite:false,uniforms
   })
-  const sample=material(occlusion,{pixel,zMap,clipRange,rayScale})
+  const sample=material(occlusion,{pixel:aoPixel,zMap,clipRange,rayScale})
   const blur=()=>new T.WebGLRenderTarget(1,1,{depthBuffer:false,type:hdr?T.HalfFloatType:T.UnsignedByteType})
   const a=blur(),b=blur()
   let last=blur(),next=blur()
@@ -314,7 +315,11 @@ export function contactPass(renderer,camera,water,sun,field) {
     }
     renderer.getDrawingBufferSize(size)
     target.setSize(size.x,size.y)
-    if(!compact)mask.setSize(size.x,size.y)
+    if(!compact){
+      const mw=Math.max(1,Math.round(size.x*.67)),mh=Math.max(1,Math.round(size.y*.67))
+      mask.setSize(mw,mh)
+      aoPixel.value.set(1/mw,1/mh)
+    }
     pixel.value.set(1/size.x,1/size.y)
     const proj=camera.projectionMatrix.elements
     rayScale.value.set(2/proj[0],2/proj[5])

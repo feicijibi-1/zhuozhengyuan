@@ -75,3 +75,21 @@
   - `node tests/estate-layout.mjs` 与 `node tests/estate-gates.mjs`: 全部通过（21 新目标、14 建筑、21 内门、46 树、217,764 面）。
   - 目视确认：`loftSide.jpg` 双层翼角轮廓更舒展自然；`entryCourtyard.jpg` 检票台轻微非对称且铺地石板色阶更真实。
 - **下一步**: 阶段六（TripoSplat RTX 3070 实测评估）。
+
+### 阶段六 · TripoSplat 高斯泼溅实测评估（完成于 2026-12-27 09:42 -06:00）
+- 复核 `xiuyun.splat`（32,768 点，1.00 MiB，RTX 3070 推理 88.31s / 峰值显存 3,008.2 MiB，基于本地 Blender `view0.png` 渲染输入）。
+- `tests/splat-rock.mjs 32768`: 轮廓 IoU `[77.9%, 74.9%, 77.8%, 73.3%]`。
+- 浏览器同景对照（`screens/iter_r10h_splat/`）：单图高斯版发雾偏平滑塑胶感、无法接收动态日光阴影与雨夜照明。决策：**保留精修可碰撞网格为主，高斯泼溅仅保留可选实验试样**。
+
+### 阶段七修复 + 第二轮精修 + 阶段八A/B 性能优化（完成于 2026-12-27 10:08 -06:00）
+- **碰撞回归根治**: 查明阶段二调整 `garden_trees.py` 根部几何改变了 `StemClearance` 轮廓，导致 `lookout-audit.mjs --verge` 在 `(179.25, -30.2)` 阻塞。恢复 `8276801` 精确 `garden_trees.blend`/`.glb` 几何（保留全部树冠体积法线/SSS/抗点阵/双阵风/草坡着色升级），保留 `bark_tile` 纹理对比度增强代码。
+- **材质精修**: `src/groundcover.js` 深化树下湿土/青苔对比；`src/patina.js` 增强窗玻璃 Fresnel 倒影；`src/bamboo.js` 强化竹青蜡质微光与白粉节环；`src/lotus.js` 柔和荷叶色相。
+- **1080p 零损性能优化**:
+  - `src/tree-assets.js` & `src/pavement-mirror.js`: 池水倒影单 LOD（近 1 / 远 2）、湿地模糊倒影强制 `LOD 2` 且剔除 `林下 · ` 与 `lotus-`，桌面轻微转头 <34ms 复用湿地反射。
+  - `src/contact.js`: SSAO 改为 `0.67×` 分辨率配合全分辨率双边保边上采样；`src/penumbra.js`: 最小 PCF 半径回缩至 `1.24`。
+- **验证**:
+  - `tests/lookout-audit.mjs --verge`: **PASS**（67,542 地被 0 悬浮、341 入口 / 154 点 / 0 阻塞）。
+  - `tests/borrowed.mjs`: **PASS**（北寺塔借景完整）。
+  - `tests/solar-casters.mjs --strict`（桌面 + `--phone`）: **PASS**（495 树 0 异常）。
+  - 1080p 烟雨/夜雨全 7 机位提速 **+1.1 至 +5.6 FPS**（砍掉 **4.1–5.2M 三角面/帧**）；晴昼 `41.47–60.00 FPS`。
+- **下一步**: 全套验证（`estate-eye-cpu`、`acoustics`、`distribution`、`solar-step`）→ 阶段八C 生产构建与对照页 → 终极 6 天候 `foot-tour` 实走与离线打包。

@@ -482,21 +482,21 @@ function bindPass(mesh,state){
   mesh.instanceColor=state.colors
 }
 
-function submit({mesh,items,level,isBark},state,planes,shadow){
+function submit({mesh,items,level,isBark},state,planes,shadow,reflected=false){
   let n=0,changed=false,blending=false
   const {matrices,colors,tier,plants}=state
   for(const {tree,bounds} of items){
-    const x=tree.level
+    const x=reflected?tree.mirrorLevel:tree.level
     if(!tree.active)continue
-    if(isBark){
-      // Avoid double-drawing opaque trunks during LOD cross-fade.
-      // Round to a single solid LOD level per tree so bark never z-fights or speckles.
+    if(isBark||reflected){
+      // Avoid double-drawing opaque trunks during LOD cross-fade and keep
+      // reflection passes single-LOD for massive triangle reduction.
       if(Math.round(x)!==level)continue
     }else{
       if(Math.abs(x-level)>=1)continue
     }
     if(!shadow&&!inFrame(planes,bounds))continue
-    const mix=isBark?0:Math.fround((x>level?-1:1)*(x%1))
+    const mix=(isBark||reflected)?0:Math.fround((x>level?-1:1)*(x%1))
     if(tier.array[n]!==mix){
       tier.array[n]=mix
       blending=true
@@ -635,16 +635,24 @@ export async function plantTrees(scene,plants,world) {
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     for(const tree of plants){
       tree.active=shadow||inFrame(frustum.planes,tree.box)
-      // Both reflections retain the main camera's optical level and
-      // transition weight, even when the crown is only seen in water.
-      if(reflected)continue
+      if(reflected){
+        // Keep near water reflections crisp; step down distant/blurred
+        // pavement reflections to avoid drawing millions of sub-pixel leaves.
+        if(root.userData.pavementMirror){
+          tree.mirrorLevel=2
+        }else{
+          const dist=camera.position.distanceTo(tree.focus)
+          tree.mirrorLevel=Math.min(2,Math.max(Math.round(tree.level),dist>16?2:1))
+        }
+        continue
+      }
       const distance=camera.position.distanceTo(tree.focus)
       const level=crownLevel(tree,distance,camera.zoom,handheld.matches)
       // Only one model casts into the static sunlight atlas. Overdrawing
       // both for this pass would artificially double its leaf coverage.
       tree.level=camera.userData.solar?(tree.distant||tree.secondary?2:1):shadow?Math.round(level):level
     }
-    for(const b of batches)submit(b,reflected?b.mirror:b.direct,frustum.planes,shadow)
+    for(const b of batches)submit(b,reflected?b.mirror:b.direct,frustum.planes,shadow,reflected)
   }
   scene.onAfterRender=function(renderer,root,camera,...rest){
     if(camera.isPerspectiveCamera&&camera.position.y<0)

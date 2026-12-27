@@ -1087,12 +1087,12 @@ function forestFloor(scene,trees,field,shadows,hillClear){
           float moisture=exposure.r*.47+exposure.g*.68+.09+1.6*(drift.g-.255);
           float velvet=smoothstep(.19,.82,moisture+.24*(scatter-.54));
           float dry=smoothstep(.16,.79,exposure.b+.94*(.23-drift.g)+.5*(.45-scatter));
-          vec3 moss=vec3(.083,.192,.047)*(.46+1.12*scatter)+vec3(.14,.083,.014)*drift.g;
-          vec3 grit=vec3(.153,.098,.051)*(.4+.94*scatter+.72*micro.r);
-          diffuseColor.rgb=mix(diffuseColor.rgb,moss,.83*velvet);
-          diffuseColor.rgb=mix(diffuseColor.rgb,grit,.91*dry);
-          diffuseColor.rgb*=vec3(.95,1.,1.045)*(.885+.37*drift.g);
-          diffuseColor.rgb*=1.-.52*exposure.a-.11*exposure.r;
+          vec3 moss=vec3(.076,.178,.043)*(.46+1.16*scatter)+vec3(.13,.076,.012)*drift.g;
+          vec3 grit=vec3(.138,.088,.046)*(.4+.98*scatter+.76*micro.r);
+          diffuseColor.rgb=mix(diffuseColor.rgb,moss,.86*velvet);
+          diffuseColor.rgb=mix(diffuseColor.rgb,grit,.94*dry);
+          diffuseColor.rgb*=vec3(.95,1.,1.045)*(.875+.39*drift.g);
+          diffuseColor.rgb*=1.-.56*exposure.a-.13*exposure.r;
         }
         #endif
       `)

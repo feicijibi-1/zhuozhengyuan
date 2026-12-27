@@ -45,9 +45,9 @@ const soft=`
     depth=shadowCoord.z-dot(fraction,slope);
     uv=(nearest+.5)*units;
   }
-  // Slightly wider minimum PCF footprint softens diagonal eave-tile stair-stepping
-  // on white plaster walls while keeping footing contacts grounded.
-  float width=clamp(1.68+metres*.0062*shadowMapSize.x/142.,1.68,2.85);
+  // Keep footing contacts sharp and sampling fast at close range while
+  // letting elevated eave/canopy shadows soften smoothly with distance.
+  float width=clamp(1.24+metres*.0072*shadowMapSize.x/142.,1.24,2.58);
   float sum=0.,weight=0.;
   for(int j=-2;j<=2;j++){
     if(abs(float(j)-fraction.y)>=width)continue;

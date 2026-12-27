@@ -62,3 +62,12 @@
 | P2 | 门扇裙板雕花重复、青石板过于整齐 | `src/paving-pixels.js` / `src/timber-age.js` / `src/estate-carving.js` | 阶段三 + 五 |
 | P2 | 池水波纹与反射分区均匀 | `src/atmosphere.js` water shader | 阶段五 |
 | P3 | 浮翠阁翼角偏陡直、检票台对称崭新、东北街偏空 | `tools/estate.py` / `src/estate-forecourt.js` | 阶段三 + 七 |
+
+## 阶段六 · Gaussian Splatting（TripoSplat）RTX 3070 实测评估结论
+- **测试对象**: `public/models/xiuyun.splat`（32,768 高斯点，1.00 MiB，输入源为本地 Blender `tools/splat-reference.py` 渲染的 `screens/splat-rock/view0.png`，**非现场多视角扫描**）。
+- **本机推理数据**（RTX 3070 Laptop GPU，20 步）: 总耗时 `88.31 s`（提取 0.79s / 编码 21.31s / 采样 57.67s / 解码 7.77s），峰值显存 `3,008.2 MiB`。
+- **四角度轮廓交并比（IoU）**: 正面 `77.9%` / 90° `74.9%` / 180° `77.8%` / 270° `73.3%`。
+- **浏览器实机同景对照（`screens/iter_r10h_splat/`，1280×720）**:
+  - 晴昼网格版 (`mesh_day.jpg`, 1,363,722 tris / 100 calls)：具有真实法线溶蚀细节、苔藓斑驳、锐利阳光受光面与深腔 AO、真实投影。
+  - 晴昼高斯版 (`splat_day.jpg`, 1,356,958 tris / 100 calls)：**严重发雾、发平滑塑胶灰块感**，丢失石灰岩高频颗粒与棱角；因使用烘焙颜色与透明椭圆片，无法接收动态日光阴影与雨天湿润反射（`splat_rain.jpg`/`splat_night.jpg` 下明显与周围动态光照脱节）。
+- **工程决策**: 主漫游**坚决保留精修后的可碰撞网格**（`scholar_rock.glb` 1.25 MB 与 `limestone.glb` 0.85 MB），**不以单图高斯泼溅替换网格**；仅保留 `?view=stone-lab&splat=1` 作为按需实验试样。若未来获取真实多视角高分辨率实拍数据（COLMAP/3DGS 现场扫描）并接入动态重光照与深度排序管线，才值得进一步投入。
