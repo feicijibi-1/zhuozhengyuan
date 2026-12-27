@@ -28,7 +28,7 @@ void main(){
   #ifdef SMALL_VIEW
   const int count=14;
   #else
-  const int count=26;
+  const int count=20;
   #endif
   float stepSize=extent/float(count);
   vec3 delta=dir*stepSize;

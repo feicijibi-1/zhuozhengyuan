@@ -1,18 +1,17 @@
 # 检查点状态 (CHECKPOINT)
 
-- **更新时间**: `2026-12-27 11:00:16 -06:00`
+- **更新时间**: `2026-12-27 11:13:33 -06:00`
 - **START_TIME**: `2026-12-27 08:36:22 -06:00`
-- **DEADLINE**: `2026-12-27 18:36:22 -06:00`（已运行 ~2h 24m，剩余 ~7h 36m）
+- **DEADLINE**: `2026-12-27 18:36:22 -06:00`（已运行 ~2h 37m，剩余 ~7h 23m）
 - **分支**: `photoreal-20261227`
-- **稳定检查点**: Round 5（`1152×768` 水反射 + `basis` 复用 + `0.58×` SSAO + 天泉亭/塔影亭翼角重建 + 香洲木板/盆景釉面精修 + 30 导览点晴昼全覆盖审阅）
+- **稳定检查点**: Round 6（阴雨柔和层云 + `960×640` 水反射 + `640×428` 湿地反射 + 20 步体积光 + 40 张 5 天候扩检 + `sky-dome` 通过）
 - **当前性能（1920×1080 DPR=1）**:
-  - 晴昼: `43.66–60.00 FPS`（基本追平基线且细节全面升级）
-  - 烟雨: `38.55–59.81 FPS`（较基线 +3.58~+7.36 FPS）
-  - 夜雨: `37.88–59.41 FPS`（较基线 +3.86~+7.38 FPS）
-- **已通过校验**: `estate-layout`, `estate-gates`, `estate-check --wear --paths`, `lookout-audit --verge`, `borrowed`, `solar-casters --strict`, `solar-step` (MAE `0`)
-- **下一步（Round 6）**:
-  1. 扩检新增 10+ 导览点在晨光/薄暮/夜色/烟雨/夜雨 5 种天候下的实际截图。
-  2. 优化 `rain`/`storm` 天空云层柔和度及东园远景细节层次。
-  3. 继续冲击 1080p 晴昼 50–60 FPS、烟雨/夜雨 40–55 FPS（无画质退化）。
-  4. 持续迭代至 ~16:30 进入最终构建、全动线 6 天候 `foot-tour` 与离线打包交付。
+  - 晴昼: `44.26–60.00 FPS`（`rain22 51.03`、`westGate22 45.45`、`fanBench 46.29` 反超基线）
+  - 烟雨: `39.21–60.00 FPS`（`redbridge 60.00`，较基线 +4.24~+7.55 FPS）
+  - 夜雨: `38.15–59.81 FPS`（较基线 +3.86~+7.78 FPS）
+- **已通过校验**: `lookout-audit --verge`, `borrowed`, `solar-casters --strict`, `solar-step` (MAE `0`), `sky-dome dome` (`drift 0`)
+- **下一步（Round 7）**:
+  1. 精查水岸微环境（`shallows.js`, `stonebridge.js`, `embankment.js`）、匾额金箔磨损与古建木作包浆（`inscriptions.js`, `timber-age.js`）。
+  2. 尝试再优化低帧机位 `meadow22`/`westGate22`/`fanBench` 冲击晴昼 48–60、阴雨夜雨 40–60。
+  3. 持续迭代至 ~16:30 进入最终构建、6 天候 `foot-tour` 实走、对照页与离线打包交付。
 - **关键环境备忘**: `npm.cmd`、`D:\blender\blender.exe`、`tests/observe.mjs` 参数必须带 `=`、单卡 RTX 3070 GPU 任务严格串行。

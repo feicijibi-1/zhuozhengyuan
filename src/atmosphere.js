@@ -140,10 +140,15 @@ void main(){
     if(evening>.0001)ambient+=evening*lowSun(ray,v,setDirection,1.,drift,filaments);
     day=day*(1.-min(1.,warmth))+ambient/max(1.,warmth);
   }
-  vec3 wet=mix(vec3(.206,.264,.321),vec3(.699,.745,.789),
-               clamp(.32*lum/(.47+lum)+.98*(.69*cloudiness+.31*wispy),0.,1.));
+  // Soften overcast stratus layers for rainy/storm skies so clouds read as
+  // misty Jiangnan cover rather than combed diagonal cirrus streaks.
+  float stratusA=wisps(path*vec2(1.45,1.95)+3.17,t);
+  float stratusB=wisps(path*vec2(2.6,3.1)+stratusA*1.35+wind*.45,t);
+  float overcast=clamp(.62*stratusA+.38*stratusB,0.,1.);
+  vec3 wet=mix(vec3(.232,.284,.336),vec3(.705,.746,.784),
+               clamp(.28*lum/(.47+lum)+.84*overcast,0.,1.));
   vec3 color=mix(day,wet,rain);
-  if(night>.001)color=mix(color,nightSky(ray,v,filaments,bank),night);
+  if(night>.001)color=mix(color,nightSky(ray,v,mix(filaments,stratusB*.55,rain),bank),night);
   color=mix(horizon,color,smoothstep(0.,mix(.22,.097,warmth),v));
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
@@ -413,7 +418,7 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
   scene.fog=mist
   const rain=rainfall(renderer,u,roofMap,small)
   const water=new Water(new T.PlaneGeometry(264,116),{
-    textureWidth:small?640:1152, textureHeight:small?576:768, fog:true,
+    textureWidth:small?640:960, textureHeight:small?576:640, fog:true,
     sunDirection:fromSun
   })
   water.rotation.x=-Math.PI/2

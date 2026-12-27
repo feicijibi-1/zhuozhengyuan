@@ -131,3 +131,14 @@
   - 全部 30 个导览点晴昼高清原图已 100% 审阅；Round 5A 5 张倒影/SSAO 对照零退化；Round 5B 5 张原图（`tianquan`, `taying`, `boat`, `bonsai`, `pipa`）逐图验收通过。
   - `perf_r10h_r5a` 1080p：全 21 行提速 +1.00~+2.55 FPS；晴昼 `43.66–60.00`、烟雨 `38.55–59.81`（+3.58~+7.36 vs 基线）、夜雨 `37.88–59.41`（+3.86~+7.38 vs 基线）。
 - **下一轮方向**: Round 6 冲刺晴昼 50–60 FPS + `rain`/`storm` 高云柔和度 + 扩检其余导览点的晨/暮/夜/雨/夜雨表现。
+
+## Round 6（2026-12-27 11:02 – 11:13）
+- **核心改动**:
+  - `src/atmosphere.js`：阴雨/夜雨新增柔和近各向同性层云（`stratusA`/`stratusB`）消除对角条纹；桌面平面水反射 `1152×768 → 960×640`。
+  - `src/pavement-mirror.js`：湿地反射 `768×512 → 640×428`。
+  - `src/mist.js`：桌面体积光步数 `26 → 20`。
+- **验证证据**:
+  - 5/5 回归全绿：`lookout-audit --verge`, `borrowed`, `solar-casters --strict`, `solar-step shadow_r10h_r6`（MAE `0`）, `sky-dome dome`（`drift 0`, `0` clipping）。
+  - 审阅 Round 6A 6 张 1600×900 原图（雨/夜雨云层自然、水/湿地倒影锐利无退化）+ Round 6B 8 景点 5 天候 40 张联系表与 `boat`/`tianquan` 夜景大图。
+  - `perf_r10h_r6a` 1080p：晴昼 `44.26–60.00`（`rain22 51.03`、`westGate22 45.45`、`fanBench 46.29` 反超基线），烟雨 `39.21–60.00`（`redbridge 60.00`！+4.24~+7.55 vs 基线），夜雨 `38.15–59.81`（+3.86~+7.78 vs 基线）。
+- **下一轮方向**: Round 7 深挖水岸微环境（`shallows.js`/`pond.js`/`stonebridge.js`）、匾额金箔与木作包浆细节（`inscriptions.js`/`timber-age.js`）、以及冲击低帧机位 `meadow22`/`westGate22`/`fanBench` 晴昼 48–60 / 阴雨 40–60 FPS。
