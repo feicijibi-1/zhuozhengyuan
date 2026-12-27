@@ -241,6 +241,9 @@ export function terrain(scene,world){
         const contact=geo.attributes.contact?.getX(i)??1
         const edge=(1-.135*(1-Math.max(0,normal.getY(i))))*contact
         tint.push(rgb.r*edge*(1-wet*.52),rgb.g*edge*(1-wet*.42),rgb.b*edge*(1-wet*.55))
+      }else if(material===brick){
+        const wet=1-T.MathUtils.smoothstep(y,-.38,.20)
+        tint.push(rgb.r*(1-wet*.46),rgb.g*(1-wet*.37),rgb.b*(1-wet*.50))
       }else if(material===paving){
         const shade=.52+.27*Math.sin(x*.83+z*.72)+.21*Math.cos(z*1.62-x*.872)
         const damp=shade*(.14+1.72*Math.abs(uv.getY(i)-.5))
@@ -414,23 +417,23 @@ export function terrain(scene,world){
         // Keep the original collision layout at all corners and post sites.
         if(low)continue
         const beam=(y,h,d,c)=>box((x+a)/2,y,(z+b)/2,len,h,d,angle,stone,c)
-        beam(.115,.16,.21,0xf1ede4)
-        beam(.24,.105,.13,0xe3dfd6)
-        beam(.678,.09,.118,0xfdfcf6)
-        beam(.731,.038,.14,0xffffff)
+        beam(.115,.16,.21,0xe0dcd2)
+        beam(.24,.105,.13,0xd6d2c8)
+        beam(.678,.09,.118,0xe8e4da)
+        beam(.731,.038,.14,0xedeae0)
         for(let j=i===1?0:1;j<=n;j++){
           const u=x+dx*j/n,v=z+dz*j/n
           box(u,.464,v,.156,.726,.156,angle)
-          box(u,.267,v,.203,.215,.203,angle,stone,0xe1ded4)
+          box(u,.267,v,.203,.215,.203,angle,stone,0xd4d0c5)
           box(u,.788,v,.202,.06,.202,angle)
-          box(u,.84,v,.153,.058,.153,angle,stone,0xdfdcd1)
+          box(u,.84,v,.153,.058,.153,angle,stone,0xd3cfc4)
           prism(u,.907,v,.072,.11,.09,8)
           prism(u,.976,v,.012,.072,.052,8)
         }
         for(let j=0;j<n;j++){
           const u=x+dx*(j+.5)/n,v=z+dz*(j+.5)/n
-          box(u,.46,v,.075,.42,.073,angle,stone,0xe4e2de)
-          for(const s of [-1,1])box(u+s*dx/n*.28,.46,v+s*dz/n*.28,.07,.42,.073,angle,stone,0xefeeea)
+          box(u,.46,v,.075,.42,.073,angle,stone,0xd8d5ce)
+          for(const s of [-1,1])box(u+s*dx/n*.28,.46,v+s*dz/n*.28,.07,.42,.073,angle,stone,0xe2dfd7)
         }
       }
     }

@@ -257,3 +257,14 @@
   - 6/6 回归全绿：`estate-check --wear --paths`（6,806 项检查）、`lookout-audit --verge`、`solar-casters --strict`（495 树 0 漂移）、`sky-dome dome`（`drift 0`）、`water-depth`、`solar-step shadow_r10h_r15 --light=day`（峰值 MAE `0.00000452`，跳变 `0%`）。
   - `perf_r10h_r15_{day,rain,storm}` 1080p DPR=1：晴昼 `42.92–60.00`、烟雨 `37.28–58.81`（+2.52~+6.36 vs 基线）、夜雨 `36.76–58.61`（+2.32~+6.58 vs 基线），0 error / 0 warning。
 - **下一轮方向**: Round 16 继续深挖剩余最像 CG 的细节（如浮翠阁下层 `turned_corner` 深黑角尖、近景树枝拼缝着色柔化、水岸卵石与荷叶微细节、或更新 `拙政园漫游-写实精修版.html` 与对照图库）。
+
+
+## Round 16（2026-12-27 16:52 – 17:02）
+- **核心写实突破**:
+  - `tools/garden_roofs.py` & `tools/estate.py` → 重建 `models/estate.blend` & `public/models/estate.glb`（`16,432,632 B`）：新增 `climb_scale`，根治浮翠阁（`fucui`）角脊公式 `climb=.50+extent*1.99` 造成的竖直尖角问题（下层 `.44` / `horn=.215`，上层 `.48` / `horn=.225`，远近 LOD 同步）。
+  - `src/loquat.js`：修复 `atan(vLoqBark.z, vLoqBark.x)` 误用世界坐标导致角度恒定的 bug，改用 `vLoqUV.x` 还原灰褐纵裂皮纹、浅色皮孔、苔痕与 `dFdx/dFdy` 凹凸法线（`bench22` 树干质感质变）。
+  - `src/terrain.js`：为垂向驳岸砖石（`brick`）补充水线返潮暗带，并将 `extraBridges` 粉白栏杆收敛为温润旧青白石色泽。
+- **验证证据**:
+  - 高清复核昼间 7 张（`loftSide`, `bench22`, `eastbend`, `borrow22`, `rainEast`, `hallwater`, `fan22`）及 `loftSide` 夜景，全部提升显著且零伪影。
+  - 6/6 回归 exit 0：`estate-check --wear --paths`（6,806 项）、`lookout-audit --verge`、`solar-casters --strict`（495 树 0 漂移）、`sky-dome dome`（`drift 0`）、`water-depth`、`solar-step shadow_r10h_r16 --light=day`（峰值 MAE **`0`**，跳变 `0%`）。
+- **下一轮方向**: 距 `18:36:22` 剩余约 1h 34m——继续打磨 1 轮细节（或开始终版重新打包：`final_r10h_*` 全 112 张重拍、更新 `comparison_r10h.html`、`build`、`拙政园漫游-写实精修版.html`、离线双端实测与压缩包更新）。

@@ -100,16 +100,16 @@ class Assembly(Model):
         self.surface(lambda u,t: fn(u,0)+UP*(.027-.153*t), cols, 1, RIDGE, width*.46)
         self.beam([fn(i/cols,0)-UP*.136 for i in range(cols+1)], .038, .032)
 
-    def hip_edge(self, seat, path, length=.20):
+    def hip_edge(self, seat, path, length=.20, climb_scale=1.0):
         if not self.far:
-            g.turned_corner(self, path, length)
+            g.turned_corner(self, path, length, climb_scale)
             g.knee_brace(self, seat, path)
             return
         toe = path[0]
         direction = toe-path[1]
         direction.y = 0
         direction.normalize()
-        line = [toe+direction*length*1.45*t+UP*(.128*t+.217*t*t)
+        line = [toe+direction*length*1.45*t+UP*((.128*t+.217*t*t)*climb_scale)
                 for t in (1.12,.74,.36)] + path
         self.beam([p+UP*.082 for p in line], .103, .085, RIDGE)
         self.beam([p+UP*.155 for p in line], .061, .019, LIME)
@@ -336,7 +336,7 @@ def pinnacle(m, count, drum=False):
         direction = radial(.5)*(.467 if count==8 else .328)
         m.hook(a.x,a.z,h,direction.x,direction.z,.692)
 
-    def crown(y, span, plate, inner, height, sweep, horn=.209):
+    def crown(y, span, plate, inner, height, sweep, horn=.209, climb_scale=1.0):
         for i in range(count):
             left,right = radial(i),radial(i+1)
             size = span*(right-left).length
@@ -349,7 +349,7 @@ def pinnacle(m, count, drum=False):
             m.section('攒尖 · 曲面瓦垄')
             m.plane(patch,size,(span-inner)*cos(pi/count),8,crown=inner<.2)
             m.section('冲出 · 起翘')
-            m.hip_edge(left*plate+UP*(y+.166),[patch(0,j/10) for j in range(11)],horn)
+            m.hip_edge(left*plate+UP*(y+.166),[patch(0,j/10) for j in range(11)],horn,climb_scale)
             if not m.far:
                 # Paired radial tie, lower ring purlin and merlon at a post.
                 m.beam([left*pr+UP*(y+up) for pr,up in [
@@ -367,7 +367,7 @@ def pinnacle(m, count, drum=False):
         r=2.813
         base=h+.882
         top=base+2.592
-        crown(h,outer,radius,r-.076,.598,.220,.145)
+        crown(h,outer,radius,r-.076,.598,.220,.215,.44)
         m.section('浮翠阁 · 平座与八方楼板')
         for i,p in enumerate(corners):
             q=radial(i+1)
@@ -378,7 +378,7 @@ def pinnacle(m, count, drum=False):
             cap=[m.vertex(p*r+UP*y,g.uv(WOOD,1.53+p.x*1.48,.5+p.z*.46)) for p in corners]
             m.face(cap if y==base else cap[::-1])
         m.grid(ring_at(r),['upper']*8,base,top-base,.101)
-        crown(top,4.082,r,.051,2.334,.345,.150)
+        crown(top,4.082,r,.051,2.334,.345,.225,.48)
     elif drum:
         r = 1.51
         crown(h,outer,radius,r-.054,.956,.340)

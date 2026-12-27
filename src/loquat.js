@@ -197,27 +197,51 @@ export function loquat(scene,world){
   const bark=surface('granite',0xffffff,T.DoubleSide)
   bark.name='枇杷园 · 老皮'
   // Replace smooth stone look with fissured, lenticel-spotted, mossy loquat bark.
-  bark.customProgramCacheKey=()=>'garden:loquat-bark-aged'
+  bark.customProgramCacheKey=()=>'garden:loquat-bark-aged-uv'
   bark.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec3 vLoqBark;\n'+shader.vertexShader.replace(
+    shader.vertexShader='varying vec3 vLoqBark;\nvarying vec2 vLoqUV;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>',
-      '#include <begin_vertex>\nvLoqBark=(modelMatrix*vec4(transformed,1.)).xyz;'
+      '#include <begin_vertex>\nvLoqUV=uv;\nvLoqBark=(modelMatrix*vec4(transformed,1.)).xyz;'
     )
-    shader.fragmentShader='varying vec3 vLoqBark;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='varying vec3 vLoqBark;\nvarying vec2 vLoqUV;\n'+shader.fragmentShader.replace(
       '#include <color_fragment>',`
       #include <color_fragment>
       {
         float y=vLoqBark.y;
-        float a=atan(vLoqBark.z,vLoqBark.x);
-        float fissure=sin(a*19.+sin(y*6.2+a*2.)*1.8)*.5+.5;
-        float ridge=sin(a*43.-y*3.5)*.5+.5;
-        float lenticel=smoothstep(.86,.97,sin(y*28.+sin(a*7.)*2.4)*cos(a*9.));
-        float rootAO=smoothstep(.0,.35,y);
-        float moss=smoothstep(.3,.78,sin(y*3.1+a*4.2)*.5+.5)*(1.-rootAO*.62);
-        vec3 agedBark=mix(vec3(.23,.18,.14),vec3(.41,.34,.27),fissure*.68+ridge*.32);
-        agedBark=mix(agedBark,vec3(.52,.47,.40),lenticel*.32);
-        agedBark=mix(agedBark,vec3(.20,.26,.14),moss*.48);
-        diffuseColor.rgb*=agedBark*2.35*mix(.64,1.,rootAO);
+        float a=vLoqUV.x*6.2831853;
+        float warp=sin(y*3.7+a*2.)*1.3+cos(y*9.1-a*3.)*.55;
+        float fissure=smoothstep(.15,.85,sin(a*11.+warp)*.5+.5);
+        float plate=sin(a*23.-y*7.5+warp*.8)*.5+.5;
+        float micro=sin(a*47.+y*29.)*cos(a*31.-y*19.)*.5+.5;
+        float lenticel=smoothstep(.82,.96,sin(y*34.+sin(a*5.)*1.9)*cos(a*7.+y*2.1));
+        float rootAO=smoothstep(.0,.42,y);
+        float lichen=smoothstep(.58,.86,sin(y*2.7+a*3.1)*cos(y*4.3-a*2.3)*.5+.5)*smoothstep(.15,1.6,y);
+        float moss=smoothstep(.26,.76,sin(y*3.4+a*4.2+warp*.4)*.5+.5)*(1.-rootAO*.68);
+        vec3 baseBark=mix(vec3(.24,.21,.19),vec3(.56,.51,.45),fissure*.62+plate*.26+micro*.12);
+        baseBark=mix(baseBark,vec3(.68,.64,.57),lenticel*.38);
+        baseBark=mix(baseBark,vec3(.48,.52,.44),lichen*.28);
+        baseBark=mix(baseBark,vec3(.19,.26,.13),moss*.56);
+        float lumV=dot(diffuseColor.rgb,vec3(.299,.587,.114));
+        vec3 neutralV=mix(vec3(lumV),diffuseColor.rgb,.45);
+        diffuseColor.rgb=neutralV*baseBark*2.45*mix(.58,1.,rootAO);
+      }
+      `
+    ).replace(
+      '#include <normal_fragment_maps>',`
+      #include <normal_fragment_maps>
+      {
+        float by=vLoqBark.y;
+        float ba=vLoqUV.x*6.2831853;
+        float bw=sin(by*3.7+ba*2.)*1.3+cos(by*9.1-ba*3.)*.55;
+        float bf=smoothstep(.15,.85,sin(ba*11.+bw)*.5+.5);
+        float bp=sin(ba*23.-by*7.5+bw*.8)*.5+.5;
+        float bm=sin(ba*47.+by*29.)*cos(ba*31.-by*19.)*.5+.5;
+        float bl=smoothstep(.82,.96,sin(by*34.+sin(ba*5.)*1.9)*cos(ba*7.+by*2.1));
+        float barkH=(bf*.55+bp*.30+bl*.22+bm*.12)*.0016;
+        vec3 bdx=dFdx(-vViewPosition),bdy=dFdy(-vViewPosition);
+        vec3 br1=cross(bdy,normal),br2=cross(normal,bdx);
+        float bdet=dot(br1,bdx);
+        normal=normalize(normal+sign(bdet)*(br1*dFdx(barkH)+br2*dFdy(barkH))/max(1e-7,abs(bdet)));
       }
       `
     )
