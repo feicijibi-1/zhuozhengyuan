@@ -229,15 +229,17 @@ void main(){
   n+=vec2(dot(wave,vec4(.78,.95,.52,.91)),dot(wave,vec4(-.72,-.33,-.93,-.48)))*(.15+1.9*b);
   // The same moving fronts that bend the willows and stems modulate
   // long waves and the packet of wind ripples. Calm water in the lee
-  // of the stone deck preserves legible near-field reflections.
+  // of the stone deck preserves legible near-field reflections while
+  // open pond centres carry gentle layered wind texture.
   vec3 gust=gustAt(worldPosition.xyz);
-  float breath=max(0.,.27+.43*windStrength+.4*gust.x+.42*a);
+  float calmPatch=smoothstep(.25,.78,noise2(p*.095+vec2(3.1,-1.7)+flow*.04));
+  float breath=max(0.,.22+.39*windStrength+.36*gust.x+.38*a)*mix(.58,1.18,calmPatch);
   vec4 kx=vec4(2.35,5.61,7.65,9.58);
   vec4 kz=vec4(2.13,1.63,5.45,-2.91);
   vec4 crests=cos(kx*p.x+kz*p.y+time*vec4(5.58,7.57,9.6,9.91)+vec4(a,b,b,a)*1.65);
   vec4 swell=crests*vec4(.0023,.00077,.00071,.00042);
   n+=vec2(dot(swell,kx),dot(swell,kz));
-  n*=(.17+.89*breath+.34*rain)*(1.-.56*cover);
+  n*=(.14+.86*breath+.34*rain)*(1.-.74*cover);
   if(fishPresent>.5&&dist<13.){
     for(int i=0;i<4;i++){
       vec2 delta=p-wakes[i].xy;
@@ -341,10 +343,10 @@ void main(){
   }
   float reflectance=.065+.881*f+.068*rain;
   reflectance=min(.977,reflectance+(.033+.071*shore.g)*(1.-look.y));
-  float damp=(1.-smoothstep(-.025,.196,clearance))*(1.-smoothstep(.036,.105,pixelSpan));
-  deep*=1.-.56*damp;
-  vec3 color=mix(deep,mirror*vec3(.944,.98,.964),reflectance);
-  color*=1.-.23*damp;
+  float damp=(1.-smoothstep(-.025,.24,clearance))*(1.-smoothstep(.036,.105,pixelSpan));
+  deep*=1.-.62*damp;
+  vec3 color=mix(deep,mirror*vec3(.93,.968,.955),reflectance);
+  color*=1.-.26*damp;
   color+=vec3(.23,.265,.29)*highlights*(1.-.74*night);
   vec3 sparkle=mix(vec3(1.,.91,.68),vec3(1.,.743,.43),morning);
   sparkle=mix(sparkle,vec3(1.,.501,.182),evening);

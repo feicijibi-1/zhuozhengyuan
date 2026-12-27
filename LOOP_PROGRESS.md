@@ -53,3 +53,15 @@
   - `node tests/stone-bed.mjs stone_r10h`：4,197 件石体（2,044,320 面）全通过，`ground 1485 / submerged 2712 / bed hits 2712 / shelf 0 / air 0`；假山 177 块、`miss: 0`。
   - 目视确认：`rearRain.jpg` 门扇裙板花卉各异且朝向自然；`westGate22.jpg` 锯齿阴影大幅柔化；`stonework.jpg`/`eastbend.jpg`/`hallwater.jpg` 太湖石与驳岸石棱面更锐利、孔穴深邃、水岸石色与倒影衔接扎实。
 - **下一步**: 交回阶段复审，推进步骤：池塘水体静水/风纹分区与青石板铺装精修 → 入口前庭细节 → TripoSplat 评估 → 空间布局复核 → 1080p 性能优化（28M 三角面与湿地反射瓶颈）与全动线验收。
+
+### 阶段五B · 池塘静风分区、青石铺地与石桌精修（完成于 2026-12-27 09:33 -06:00）
+- **改动**:
+  - `src/atmosphere.js`: 水面加入低频平静斑块 (`calmPatch`)，加大岸边/岛侧遮蔽对波纹的压制（`1.-.74*cover`）与湿润暗带，强化“檐下静镜、池心微澜”对比。
+  - `src/paving.js`: 适度拓宽单块青石板明暗与冷暖微差（`warm: ±0.043`, `light: 0.80–1.14`），打破室内外铺装展厅瓷砖感。
+  - `src/estate-forecourt.js`: 轻度加深灰缝与墙脚接地阴影对比。
+  - `src/loquat.js`: 收敛石桌石凳过花的大理石纹对比，加入底部接地暗部与轻度青苔过渡。
+- **验证**:
+  - `node tests/observe.mjs iter_r10h_v5b`: 9 机位全部通过（0 blocked / 0 faults）。
+  - `node tests/water-depth.mjs water_r10h`: 7 水岸视角全通过，P95 几何误差 `0.024–0.473 mm`。
+  - 目视确认：`hallwater.jpg` 水面静水镜面区与开阔波纹对照自然；`rearRain.jpg` 青石板色阶温润丰富；`bench22.jpg` 石桌石凳接地更稳重。
+- **下一步**: 阶段三C（浮翠阁翼角核修与正门细节验证）→ 阶段六（TripoSplat RTX 3070 实测评估）→ 阶段七（东园生态与空间验收）。

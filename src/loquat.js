@@ -170,6 +170,28 @@ export function loquat(scene,world){
   group.name='枇杷园 · 果树石桌'
   const stone=surface('granite',0xffffff,T.DoubleSide)
   stone.name='枇杷园 · 青石'
+  // Soften repetitive swirling granite streaks into aged, slightly mossy Suzhou bluestone.
+  stone.customProgramCacheKey=()=>'garden:loquat-stone-aged'
+  stone.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vSeatWorld;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvSeatWorld=(modelMatrix*vec4(transformed,1.)).xyz;'
+    )
+    shader.fragmentShader='varying vec3 vSeatWorld;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>',`
+      #include <color_fragment>
+      {
+        float lumS=dot(diffuseColor.rgb,vec3(.299,.587,.114));
+        // Compress high-contrast streaks toward quiet weathered grey limestone.
+        diffuseColor.rgb=mix(vec3(lumS),diffuseColor.rgb,.45);
+        float baseAO=smoothstep(.0,.16,vSeatWorld.y);
+        float moss=smoothstep(.25,.78,sin(vSeatWorld.x*7.1+vSeatWorld.z*5.3)*.5+.5)*(1.-baseAO*.65);
+        diffuseColor.rgb*=mix(vec3(.78,.80,.74),vec3(1.),baseAO);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.30,.17),moss*.22);
+      }
+      `
+    )
+  }
   const bark=surface('granite',0xffffff,T.DoubleSide)
   bark.name='枇杷园 · 老皮'
   const fruitSkin=new T.MeshStandardMaterial({name:'枇杷 · 果皮',roughness:.651,vertexColors:true})
