@@ -228,3 +228,17 @@
   - 编写 `REAL_PHOTO_COMPARISON_R10H.md`，按东/中/西三园、植被近/中/远景、建筑屋檐年代感、实验功能与缺失素材逐项记录。
 - **视觉复核**: 检查全部 9 张联系表及 5 组关键前后高清对照（`hallwater`/`meadow22`/`doorKnocker`/`stonework` 昼、`rain22` 雨），零破面、零闪烁、零条纹、提升显著。
 - **下一轮方向**: Round 14（最终交付阶段）——执行 `npm.cmd run build`、全套发布验收（`distribution`/`preview`/`scene-entry`/`acoustics`/`solar-casters` 桌面+手机/`estate-check`/`lookout-audit`/`estate-survey`/`estate-eye-cpu`/`estate-release`）、生成离线单文件版 `拙政园漫游-写实精修版.html` 与压缩包 + SHA-256、离线测试 `embedded`/`estate-offline`、编写 `VERIFICATION_R10H.md` 并完成最终检查点提交。
+
+
+## Round 14（2026-12-27 16:02 – 16:25）
+- **最终生产构建与全套发布验收（18/18 exit 0，0 errors / 0 warnings）**:
+  - `npm.cmd run build`（`3.24s`）、`tests/distribution.mjs`（55 资源 / `142,868,810 B` / 14 Blender+GLB 配对）。
+  - `npm.cmd run check:light`（`estate-check` 6,806 检查、`lookout-audit --verge` `bad: 0`、`estate-survey` `1,860/1,860` 路线）。
+  - `tests/estate-eye-cpu.mjs --pitch=.18 --parity`（`1,787,686` 采样、`6,205,145` 射线、`discrepancies: 0`、`parity 1,055,461` 项 `missed: 0, ghost: 0`）。
+  - `tests/preview.mjs`、`tests/estate-release.mjs`（`entrance`/`mesh`/`hybrid` 全过，`error: 0`, `splat: 0/0/1`）、`tests/scene-entry.mjs`（6 对差异 `≤7.08`）、`tests/acoustics.mjs`、`tests/solar-casters.mjs --strict`（桌面+手机 495 树 0 漂移）、`tests/sky-dome.mjs dome`（桌面+触控 `drift 0`）、`tests/water-depth.mjs`（P95 `≤0.793 mm`）、`tests/corner-replay.mjs`（14 拐角平滑）。
+- **离线单文件 HTML 与精简压缩包交付**:
+  - 放行 `tools/standalone.mjs` 中的 `写实精修版` 文件名。
+  - 生成 `拙政园漫游-写实精修版.html`（`191,897,790 B`，SHA-256 `716135c5faaf7607beb592b297b0e82cc7bf44f4a4eb9820658b072f01d33301`），通过 `tests/embedded.mjs`（55 资源 + 2 字体字节一致）与 `tests/estate-offline.mjs`（桌面 `1280×800` + 触控 `390×844` 双端 `file://` 全离线 `ok: true, faults: 0, external: 0`）。
+  - 生成 `拙政园漫游-写实精修版-离线包.zip`（`101,079,197 B`，SHA-256 `2559760FF98A05556D4518679A28EEE06087895AB73B5308B9031AE4345F2CE1`）。
+- **验收报告**: 完成 `VERIFICATION_R10H.md`，区分已验证完成项、实验性功能（`xiuyun.splat`）与诚实局限。
+- **剩余时间**: 约 2h 11m（`DEADLINE 18:36:22 -06:00`），全部最终交付物已完整锁版通过验收。
