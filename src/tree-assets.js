@@ -643,7 +643,7 @@ export async function plantTrees(scene,plants,world) {
           tree.mirrorLevel=2
         }else{
           const dist=camera.position.distanceTo(tree.focus)
-          tree.mirrorLevel=Math.min(2,Math.max(Math.round(tree.level),dist>16?2:1))
+          tree.mirrorLevel=Math.min(2,Math.max(Math.round(tree.level),dist>12?2:1))
         }
         continue
       }

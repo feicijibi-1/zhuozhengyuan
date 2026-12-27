@@ -482,11 +482,29 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
     wu.depthScale.value=e[9]+Math.abs(e[1])/P[0]+Math.abs(e[5])/P[5]-h*(1+P[10])/P[14]
     // Three's planar reflection restores the target, but drops the active
     // cube face. Keep all six faces intact when baking the window atlas.
+    // Skip strictly flat/sub-pixel ground and meniscus decals in planar water
+    // reflections while keeping all buildings, walls, trees, lotus and rocks.
+    const hidden=[]
+    for(const child of scene.children){
+      if(!child.visible)continue
+      const n=child.name||''
+      if(n==='园路 · 细草与落叶'||n==='背风水湾 · 浮萍'||n==='荷梗 · 弯月水线'){
+        hidden.push(child)
+        child.visible=false
+      }
+    }
     const target=renderer.getRenderTarget()
-    if(!target?.isWebGLCubeRenderTarget)return renderReflection.call(this,renderer,scene,view,...args)
+    const restore=()=>{for(const child of hidden)child.visible=true}
+    if(!target?.isWebGLCubeRenderTarget){
+      try{return renderReflection.call(this,renderer,scene,view,...args)}
+      finally{restore()}
+    }
     const face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel()
     try{renderReflection.call(this,renderer,scene,view,...args)}
-    finally{renderer.setRenderTarget(target,face,level)}
+    finally{
+      restore()
+      renderer.setRenderTarget(target,face,level)
+    }
   }
   scene.add(hemi,sun,sun.target,sky,water,rain)
   const mode={night:false,rain:false,sun:'day',

@@ -45,7 +45,8 @@ export function pavementMirror(pond,compact){
     for(const child of scene.children){
       if(!child.visible)continue
       const n=child.name||''
-      if(n.startsWith('林下 · ')||n.startsWith('lotus-')){
+      if(n.startsWith('林下 · ')||n.startsWith('lotus-')||
+         n==='园路 · 细草与落叶'||n==='背风水湾 · 浮萍'||n==='荷梗 · 弯月水线'||n==='临水菖蒲'){
         hidden.push(child)
         child.visible=false
       }

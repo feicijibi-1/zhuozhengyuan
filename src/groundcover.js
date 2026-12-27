@@ -1091,8 +1091,8 @@ function forestFloor(scene,trees,field,shadows,hillClear){
           vec3 grit=vec3(.138,.088,.046)*(.4+.98*scatter+.76*micro.r);
           diffuseColor.rgb=mix(diffuseColor.rgb,moss,.86*velvet);
           diffuseColor.rgb=mix(diffuseColor.rgb,grit,.94*dry);
-          diffuseColor.rgb*=vec3(.95,1.,1.045)*(.875+.39*drift.g);
-          diffuseColor.rgb*=1.-.56*exposure.a-.13*exposure.r;
+          diffuseColor.rgb*=vec3(.95,1.,1.045)*(.87+.40*drift.g);
+          diffuseColor.rgb*=1.-.66*exposure.a-.20*exposure.r;
         }
         #endif
       `)

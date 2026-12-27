@@ -87,3 +87,14 @@
   2. `daoyingWood.jpg`：倒影楼竹屏六扇木板色泽偏均一，可增加轻微纵向包浆与每扇冷暖油润差异。
   3. `ridge.jpg` 前景树根爪部与 `lawnBack.jpg` 右侧大树脚部：根际过渡偏裸露，可在严格不碰路径/视线前提下增强林下地被与苔藓融入。
   4. `meadow22.jpg` 晴昼中景及 `rain`/`storm` 云层纹理：继续推进晴昼 50–60 FPS 性能优化与剩余 8 个重点机位（`loftSide`, `woodLiu`, `fanBench`, `stonework`, `lanPost`, `hallwater`, `westGate22`, `redbridge`）逐图精检。
+
+## Round 4 视觉复审（2026-12-27 10:48）
+- **全部 26 个重点晴昼机位已完成高清原图逐张审阅**（`loftSide`, `woodLiu`, `fanBench`, `stonework`, `lanPost`, `hallwater`, `westGate22`, `redbridge` 整体达到准照片级：浮翠阁翼角流畅、见山楼/荷风四面亭水面倒影与锦鲤生动、别有洞天压瓦阴影自然、与谁同坐轩扇形窗框景扎实）。
+- **已验证解决**:
+  - `laneShops.jpg` / `entryCourtyard.jpg`：青石方砖返潮斑驳、宽尺度磨损与墙脚苔痕显著提升，打破机械砖格感。
+  - `daoyingWood.jpg`：六扇竹屏增加纵向油润包浆渐变与每扇冷暖微差。
+  - `ridge.jpg` / `lanPost.jpg` / `bench22.jpg`：根际与台基暗部更扎实，与草地衔接自然。
+  - Round 4A 倒影剔除在 `dawnbridge`/`hallwater`/`eastbend`/`isle22`/`lily22` 及 `entryCourtyard` 烟雨中零缺漏。
+- **下一轮（Round 5）可继续突破**:
+  1. 分通道精确剖析 1080p `day` 距 60 Hz (`16.67 ms`) 仅差的 2–4 ms 瓶颈（如 `叠石与驳岸` 1.65M tris 按距离分批/视锥剔除、`mist.js` 体积光采样、`contact.js` 后处理）。
+  2. 东园/中园细节生态：`rain`/`storm` 天空高云纹理自然度、`lawnBack.jpg` 远端大树基部点缀、以及剩余 30 导览点全覆盖抽检（`shuxiang`, `tianquan`, `linglong`, `canglang`, `yiliang`, `taying`, `wave`, `bonsai`, `haitang`, `pipa`）。

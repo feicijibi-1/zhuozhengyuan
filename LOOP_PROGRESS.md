@@ -111,3 +111,13 @@
   - 1080p DPR=1 7 机位：`day 42.66–60.00 FPS`，`rain 37.15–58.81 FPS`（+2.2~6.4 vs 基线），`storm 36.56–58.21 FPS`（+2.4~6.2 vs 基线）。
   - 已目视核验 `perf_r10h_r3a_day`（14 晴昼原图 + `laneShops`/`marbleLan`/`furongRound`/`isle22`）、`iter_r10h_r3a_{dawn,dusk,night,rain,storm}` 5 天候联系表、`iter_r10h_r3b_{day,night,storm}` 对照原图。
 - **下一轮方向**: Round 4 平面水反射微米网格安全剔除冲刺晴昼 50–60 FPS + 精查剩余 8 个重点机位 + 铺装/竹屏/树根林下地被精修。
+
+## Round 4（2026-12-27 10:38 – 10:48）
+- **核心改动**:
+  - Round 4A：`src/atmosphere.js` 平面水反射隐藏 `园路 · 细草与落叶`/`背风水湾 · 浮萍`/`荷梗 · 弯月水线`（`try/finally` 恢复）；`src/pavement-mirror.js` 同步隐藏上述网格及 `临水菖蒲`；`src/tree-assets.js` 水反射 LOD 阈值 `dist>16 → dist>12`。
+  - Round 4B：`src/estate-forecourt.js` 增强街巷与正门广场青石方砖矿色差、宽尺度磨损、缝隙深度与墙脚苔痕；`src/estate-panels.js` 增加竹屏纵向油润包浆与每扇冷暖微差；`src/groundcover.js` 增强树根/台基接触暗部（`exposure.a .56→.66`, `exposure.r .13→.20`）。
+- **验证证据**:
+  - `lookout-audit.mjs --verge`、`borrowed.mjs`、`solar-casters.mjs --strict`、`solar-step.mjs shadow_r10h_r4`（MAE `0`，`>12/255: 0`）、`estate-check.mjs --wear --paths` 全绿 exit 0。
+  - 逐图审阅全部剩余 8 个重点晴昼机位 + Round 4A 6 张倒影对照 + Round 4B 6 张精修原图（0 缺漏、0 阻挡）。
+  - `perf_r10h_r4a` 1080p：再砍 100–355k tris/帧，`fanBench` 晴昼最差帧 `50.0→33.5 ms`、夜雨 `66.4→50.3 ms`；确诊剩余瓶颈为距 60 Hz 仅差 2–4 ms 的像素/通道开销。
+- **下一轮方向**: Round 5 覆盖其余 10+ 导览点（香洲/秫香馆/天泉亭/玲珑馆/沧浪亭/宜两亭/塔影亭/海棠春坞/枇杷园/盆景园等）视觉精检 + 精确剖析 2–4 ms 渲染通道冲击 1080p 晴昼 50–60 FPS。

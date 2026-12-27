@@ -62,13 +62,16 @@ export async function loadPanels(){
         #include <roughnessmap_fragment>
         {
           float baySeed=fract(sin(dot(floor(vReliefWorld.xz*1.6+.5),vec2(12.9898,78.233)))*43758.5453);
-          float grainVar=sin(vReliefWorld.x*7.1+vReliefWorld.y*11.3+baySeed*6.28318)*.04;
+          float grainVar=sin(vReliefWorld.x*7.1+vReliefWorld.y*11.3+baySeed*6.28318)*.045;
+          // Gentle vertical hand-rubbed lacquer patina gradient (darker near lower rail).
+          float heightPatina=mix(.87,1.05,smoothstep(.35,2.6,vReliefWorld.y));
           // Deepen carved recesses slightly for stronger relief AO.
           float lumR=dot(sampledDiffuseColor.rgb,vec3(.299,.587,.114));
-          float recessAO=mix(.74,1.06,smoothstep(.10,.46,lumR));
-          diffuseColor.rgb*=recessAO*(.94+.12*baySeed+grainVar);
+          float recessAO=mix(.72,1.07,smoothstep(.10,.46,lumR));
+          vec3 bayTint=vec3(.965+.07*baySeed,.98+.04*baySeed,1.025-.05*baySeed);
+          diffuseColor.rgb*=bayTint*heightPatina*recessAO*(.93+.14*baySeed+grainVar);
           // Raised lacquer areas hold a warmer satin sheen than dark recesses.
-          roughnessFactor=clamp(roughnessFactor-smoothstep(.28,.55,lumR)*.14+.05*(baySeed-.5),.30,.78);
+          roughnessFactor=clamp(roughnessFactor-smoothstep(.28,.55,lumR)*.15+.06*(baySeed-.5),.28,.78);
         }
         `
       )
