@@ -278,3 +278,14 @@
   - 高清复核昼间 6 张（`rainCourt`, `banana`, `bananaNear`, `north22`, `fan22`, `westGlass`）与烟雨 2 张（`banana`, `rain22`），全部自然协调、零伪影。
   - 5/5 回归 exit 0：`lookout-audit --verge`、`solar-casters --strict`（495 树 0 漂移）、`sky-dome dome`（`drift 0`）、`water-depth`、`solar-step shadow_r10h_r17 --light=day`（峰值 MAE `0.00000226`，跳变 `0%`）。
 - **下一轮方向**: 距 `18:36:22` 剩余约 1h 23m——建议启动 **Round 18 终版总打包与完整验收**（重拍含 Round 15–17 全部精修的 112 张 `final_r10h_*` 与 `comparison_r10h.html`、最终 1080p 基准、`npm.cmd run build`、`estate-release`、`拙政园漫游-写实精修版.html` + `embedded` + `estate-offline` 双端 `file://`、更新压缩包与 SHA-256 及报告）。
+
+
+## Round 18（2026-12-27 17:15 – 18:06）
+- **终版全量刷新与完整发布验收（锁版代码 `39609f4`，包含 Round 1–17 全部精修）**:
+  - 重拍全部 **112 张** `screens/final_r10h_*`（昼间 48、晨/暮/夜/烟雨/夜雨 40、植被 12、建筑 12，`0 blocked`）并重建 `screens/comparison_r10h.html`。
+  - 终版 1080p DPR=1 基准（`perf_r10h_final_*`）：晴昼 `41.92–59.80`、烟雨 `35.17–52.65`（`+0.20~+2.92` vs 基线）、夜雨 `36.68–57.21`（`+1.58~+5.18` vs 基线），**`0 errors / 0 warnings`**。
+  - 终版 `solar-step`（`shadow_r10h_final_*`）：**`192/192` PASS**（5 天候 MAE `0.000000`，`night` `0.000002`）。
+  - 终版 `foot-tour`（`tour_r10h_final_{day,rain}`）：2/2 PASS（`3.36 km / 32,494` 帧）；叠加 Round 12 累计 **`9 轮 / 15.12 km / 146,223 帧`** 零异常。
+  - 完整发布验收套件 exit 0（`12m 09s`）：`build`、`distribution`（55 资源 / `142,866,750 B` / 14 Blender+GLB）、`check:light`（`1,860/1,860` 路线）、`estate-eye-cpu`（`1,787,686` 采样 / `parity 1,055,461` 零漏零鬼）、`preview`、`estate-release`、`scene-entry`、`acoustics`、`solar-casters`（桌面+手机）、`sky-dome`（桌面+触控）、`water-depth`、`corner-replay`。
+  - 重建离线单文件 `拙政园漫游-写实精修版.html`（`191,897,373 B`，SHA-256 `c1590dd11575bdc2dd1e23a0f4a0a79cb784ea07fe43b4a20bbeff3bcc6dacd4`），通过 `embedded.mjs`（55 资源+2 字体字节一致）与 `estate-offline.mjs`（桌面+触控双端 `file://` 全离线 `ok: true, faults: 0, external: 0`）。
+- **同步文档与压缩包**: 更新 `BENCHMARKS.md`、`REAL_PHOTO_COMPARISON_R10H.md`、`VERIFICATION_R10H.md`、`CHECKPOINT.md` 并重建 `拙政园漫游-写实精修版-离线包.zip`。
