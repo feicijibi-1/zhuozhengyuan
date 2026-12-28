@@ -289,3 +289,13 @@
   - 完整发布验收套件 exit 0（`12m 09s`）：`build`、`distribution`（55 资源 / `142,866,750 B` / 14 Blender+GLB）、`check:light`（`1,860/1,860` 路线）、`estate-eye-cpu`（`1,787,686` 采样 / `parity 1,055,461` 零漏零鬼）、`preview`、`estate-release`、`scene-entry`、`acoustics`、`solar-casters`（桌面+手机）、`sky-dome`（桌面+触控）、`water-depth`、`corner-replay`。
   - 重建离线单文件 `拙政园漫游-写实精修版.html`（`191,897,373 B`，SHA-256 `c1590dd11575bdc2dd1e23a0f4a0a79cb784ea07fe43b4a20bbeff3bcc6dacd4`），通过 `embedded.mjs`（55 资源+2 字体字节一致）与 `estate-offline.mjs`（桌面+触控双端 `file://` 全离线 `ok: true, faults: 0, external: 0`）。
 - **同步文档与压缩包**: 更新 `BENCHMARKS.md`、`REAL_PHOTO_COMPARISON_R10H.md`、`VERIFICATION_R10H.md`、`CHECKPOINT.md` 并重建 `拙政园漫游-写实精修版-离线包.zip`。
+
+
+## Round 19（2026-12-27 18:26 – 20:06）
+- **闭环收口（用户确认执行 4 项缺口修复）**:
+  - **GPU 着色器零损优化（`2170ddd`）**：`src/atmosphere.js` 按 `rain`/`night` 跳过未用云层噪声并调整静止水面刷新间隔（`.11/.16`）；`src/contact.js` 保持 1:1 全分辨率 `mask` 下改为 8-tap SSAO（`.261`）、5-tap 交叉双边、6-tap 湿地模糊；`src/pavement-mirror.js` 桌面反射 `576×384`；`src/tree-assets.js` 用显式乘法替换 `pow(...,3.)`/`pow(...,3.2)`。复核 `redbridge`/`meadow22`/`fanBench`/`rain22` 截图零水面条纹、零噪点。
+  - **窗景与屋檐遮蔽重烘（`1f9ba35`）**：重烘 `public/light/shelter.volume`（`129,754 B`）与 6 天候 `garden*.webp`（72 组窗景探针），通过 `tests/window.mjs glazing`、`tests/contact-atlas.mjs`、`tests/distribution.mjs`；实测发现 `tools/skylight.mjs`/`bounce.mjs` 为旧单园脚本，已从 git 恢复原 8 组 × 9 分区 × 5 反弹三园高精度间接光体积（`sky`/`bounce`/`first-light`/`last-light`）。
+  - **全六天候+逆向终版实走（`1f9ba35`）**：`tour_r10h_v2_{day,day_rev,dawn,dusk,night,rain,storm}` **7/7 PASS**（`11.76 km / 113,729` 连续帧，`eyeErr: 2.22e-16`、`drift: ≤1.21e-13`、`faults: 0`）。
+  - **终版全套回归 exit 0**：`solar-step` **`192/192` PASS**；`perf_r10h_v2_*`（晴昼 `43.52–60.01`、烟雨 `37.79–59.67`、夜雨 `37.25–56.69`、`0 faults`）；`check:light`（`1,860/1,860` 路线、`6,806` 立面检查、`67,542` 地被 `floating: 0`）、`estate-release`、`solar-casters --strict`（495 树 0 漂移）、`sky-dome`、`water-depth`、`corner-replay`、`acoustics`、`preview`、`scene-entry`。
+  - **离线打包与双端实测**：重建 `拙政园漫游-写实精修版.html`（`192,048,162 B`，SHA-256 `28195184706068f0bb4d933f1338600e33d8a24976d4b0d9dfaae2be31fffaac`），`embedded.mjs` 与 `estate-offline.mjs`（桌面+触控）全过。
+  - **常驻本地预览**：`http://127.0.0.1:4173/`（`vite preview` 后台守护运行）。

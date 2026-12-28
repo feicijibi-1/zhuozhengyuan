@@ -1,19 +1,20 @@
 # 检查点状态 (CHECKPOINT)
 
-- **更新时间**: `2026-12-27 18:05:50 -06:00`
-- **DEADLINE**: `2026-12-27 18:36:22 -06:00`
+- **更新时间**: `2026-12-27 20:10:00 -06:00`
 - **分支**: `photoreal-20261227`
-- **终版锁版代码**: `39609f4`（包含 Round 1–17 全部视觉精修与 Blender 模型重建，Round 18 完成全量重拍、验收、离线打包与文档同步；未推送远端 `main`）
+- **终版锁版代码**: `1f9ba35`（含 Round 1–18 精修、Round 19 GPU 优化 `2170ddd` 与窗景/屋檐遮蔽重烘 `1f9ba35`；未推送远端 `main`）
+- **常驻本地预览**: `http://127.0.0.1:4173/`（`vite preview` 守护进程运行中，HTTP 200）
 - **最新交付产物**:
   - 工程分支与更新后 `.blend`/`.glb`（`models/{estate,garden_trees,limestone}.blend` & `public/models/{estate,garden_trees,limestone}.glb`）
-  - 离线单文件 HTML：`拙政园漫游-写实精修版.html`（`191,897,373 B`, SHA-256 `c1590dd11575bdc2dd1e23a0f4a0a79cb784ea07fe43b4a20bbeff3bcc6dacd4`）
-  - 精简离线压缩包：`拙政园漫游-写实精修版-离线包.zip`（见 `VERIFICATION_R10H.md` 附录）
-  - 交互式对照图库：`screens/comparison_r10h.html`（基于 `39609f4` 刷新：昼间 48 组、四天候 32 组、夜色 8 张、植被 12 张、建筑 12 张）
+  - 重烘光照资源：`public/light/shelter.volume`（`129,754 B`）与 6 天候 `public/light/garden*.webp`（72 组窗景探针）；保留原 8 组 × 9 分区 × 5 反弹三园高精度间接光体积（`sky`/`bounce`/`first-light`/`last-light`）
+  - 离线单文件 HTML：`拙政园漫游-写实精修版.html`（`192,048,162 B`, SHA-256 `28195184706068F0BB4D933F1338600E33D8A24976D4B0D9DFAAE2BE31FFFAAC`）
+  - 精简离线压缩包：`拙政园漫游-写实精修版-离线包.zip`（`101,187,136 B`, SHA-256 `79297AFF79F3724FDF379D9210FD806ADFD27B47249D58F065BE5B03701095B2`）
+  - 交互式对照图库：`screens/comparison_r10h.html`
   - 报告文档：`REAL_PHOTO_COMPARISON_R10H.md`、`VERIFICATION_R10H.md`、`BENCHMARKS.md`、`LOOP_PROGRESS.md`、`REALISM_AUDIT.md`
-- **终版性能（1920×1080 DPR=1，Round 18）**:
-  - 晴昼: `41.92–59.80 FPS`
-  - 烟雨: `35.17–52.65 FPS`（较基线 +0.20~+2.92 FPS）
-  - 夜雨: `36.68–57.21 FPS`（较基线 +1.58~+5.18 FPS）
+- **终版性能（1920×1080 DPR=1，Round 19 `perf_r10h_v2_*`）**:
+  - 晴昼: `43.52–60.01 FPS`（较 Round 18 `+0.21~+1.78 FPS`）
+  - 烟雨: `37.79–59.67 FPS`（较基线 `+2.90~+7.22 FPS`）
+  - 夜雨: `37.25–56.69 FPS`（较基线 `+2.86~+4.84 FPS`）
   - 控制台: `0 errors`, `0 warnings`
-- **关键测试结果**: 全部发布与离线验收 exit 0（`1,860/1,860` 导航、`192/192` 阴影、`15.12 km / 146,223` 帧实走、`estate-offline` 桌面+触控零错误零外链）
+- **关键测试结果**: 全部验收 exit 0（`1,860/1,860` 导航、`192/192` 阴影、`7/7` 全六天候+逆向 `foot-tour` = `11.76 km / 113,729` 连续帧、`eyeErr: 2.22e-16`、`drift: ≤1.21e-13`、`estate-offline` 桌面+触控零错误零外链）
 - **当前阻塞**: 无（未安装 `ffmpeg`，未生成 MP4 录像）
