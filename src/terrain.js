@@ -167,6 +167,44 @@ export function terrain(scene,world){
   const groups=new Map()
   const stone=surface('granite'),slabs=surface('hall')
   const grass=surface('meadow'),brick=surface('ashlar')
+  // Break up repeating 3.7 m lawn tiling with world-space moisture patches,
+  // warm dry blades, cool mossy dips, and subtle blade-scale colour grain.
+  grass.customProgramCacheKey=()=>'garden:lawn-multiscale'
+  grass.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vLawnWorld;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvLawnWorld=(modelMatrix*vec4(transformed,1.)).xyz;'
+    )
+    shader.fragmentShader='varying vec3 vLawnWorld;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>',`
+      #include <color_fragment>
+      {
+        vec2 lp=vLawnWorld.xz;
+        float warpX=lp.x+3.1*sin(lp.y*.17+.6)+1.4*cos(lp.y*.41-.9);
+        float warpY=lp.y+2.8*cos(lp.x*.14-.4)+1.3*sin(lp.x*.37+.8);
+        float macroA=sin(warpX*.13+.75*cos(warpY*.11))*.5+.5;
+        float macroB=cos(warpY*.19-.6*sin(warpX*.17+1.4))*.5+.5;
+        float lawnPatch=sin(warpX*.39+cos(warpY*.29)*1.3)*.5+.5;
+        float fine=sin(lp.x*2.3+sin(lp.y*1.9)*1.4)*cos(lp.y*2.7+cos(lp.x*2.1)*1.1);
+        float micro=sin(lp.x*7.9+lp.y*6.3)*cos(lp.y*8.7-lp.x*5.9);
+        float earthPocket=smoothstep(.66,.95,macroA*(1.-macroB)*2.1);
+        // Stronger clover/dry-thatch/moss modulation across open East Garden lawns.
+        vec3 dryTint=vec3(1.06,1.00,.74);
+        vec3 mossTint=vec3(.66,.80,.62);
+        vec3 coolTint=vec3(.78,.91,.82);
+        vec3 blend=mix(mossTint,dryTint,smoothstep(.22,.78,macroA*.55+macroB*.45));
+        blend=mix(blend,coolTint,smoothstep(.45,.88,lawnPatch)*.58);
+        blend=mix(blend,vec3(.76,.74,.58),earthPocket*.28);
+        diffuseColor.rgb*=blend;
+        // Break up smooth turf flatness with richer multi-scale value & earth depth.
+        diffuseColor.rgb*=.81+.24*lawnPatch+.095*fine+.06*micro;
+        // Mature Jiangnan meadow: slightly deeper, less pale olive-tan under midday sun.
+        float lawnLum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lawnLum),.14)*vec3(.90,.94,.85);
+      }
+      `
+    )
+  }
   const paving=surface('paving'),flagstone=surface('slab')
   dressPaving(paving,flagstone,stone)
   const pavilionFloor=slabs.clone()
@@ -203,6 +241,9 @@ export function terrain(scene,world){
         const contact=geo.attributes.contact?.getX(i)??1
         const edge=(1-.135*(1-Math.max(0,normal.getY(i))))*contact
         tint.push(rgb.r*edge*(1-wet*.52),rgb.g*edge*(1-wet*.42),rgb.b*edge*(1-wet*.55))
+      }else if(material===brick){
+        const wet=1-T.MathUtils.smoothstep(y,-.38,.20)
+        tint.push(rgb.r*(1-wet*.46),rgb.g*(1-wet*.37),rgb.b*(1-wet*.50))
       }else if(material===paving){
         const shade=.52+.27*Math.sin(x*.83+z*.72)+.21*Math.cos(z*1.62-x*.872)
         const damp=shade*(.14+1.72*Math.abs(uv.getY(i)-.5))
@@ -376,23 +417,23 @@ export function terrain(scene,world){
         // Keep the original collision layout at all corners and post sites.
         if(low)continue
         const beam=(y,h,d,c)=>box((x+a)/2,y,(z+b)/2,len,h,d,angle,stone,c)
-        beam(.115,.16,.21,0xf1ede4)
-        beam(.24,.105,.13,0xe3dfd6)
-        beam(.678,.09,.118,0xfdfcf6)
-        beam(.731,.038,.14,0xffffff)
+        beam(.115,.16,.21,0xe0dcd2)
+        beam(.24,.105,.13,0xd6d2c8)
+        beam(.678,.09,.118,0xe8e4da)
+        beam(.731,.038,.14,0xedeae0)
         for(let j=i===1?0:1;j<=n;j++){
           const u=x+dx*j/n,v=z+dz*j/n
           box(u,.464,v,.156,.726,.156,angle)
-          box(u,.267,v,.203,.215,.203,angle,stone,0xe1ded4)
+          box(u,.267,v,.203,.215,.203,angle,stone,0xd4d0c5)
           box(u,.788,v,.202,.06,.202,angle)
-          box(u,.84,v,.153,.058,.153,angle,stone,0xdfdcd1)
+          box(u,.84,v,.153,.058,.153,angle,stone,0xd3cfc4)
           prism(u,.907,v,.072,.11,.09,8)
           prism(u,.976,v,.012,.072,.052,8)
         }
         for(let j=0;j<n;j++){
           const u=x+dx*(j+.5)/n,v=z+dz*(j+.5)/n
-          box(u,.46,v,.075,.42,.073,angle,stone,0xe4e2de)
-          for(const s of [-1,1])box(u+s*dx/n*.28,.46,v+s*dz/n*.28,.07,.42,.073,angle,stone,0xefeeea)
+          box(u,.46,v,.075,.42,.073,angle,stone,0xd8d5ce)
+          for(const s of [-1,1])box(u+s*dx/n*.28,.46,v+s*dz/n*.28,.07,.42,.073,angle,stone,0xe2dfd7)
         }
       }
     }

@@ -24,14 +24,14 @@ function tablet(f,x,y,z,w,h,d,angle,tone,word,border=.002){
 function reader(f,x,z){
   const {box,sheet,bar}=f
   box(x,1.061,z-.034,.366,.016,.325,0x191e1c,sheet)
-  box(x,1.088,z-.035,.342,.041,.309,0x313c3b,sheet)
-  box(x,1.111,z-.038,.323,.008,.287,0x53605a,sheet)
-  box(x,1.121,z-.071,.167,.022,.134,0x272d2e,sheet)
-  bar([x,1.113,z-.084],[x,1.305,z-.052],.118,.077,0x323736)
+  box(x,1.088,z-.035,.342,.041,.309,0x2d3534,sheet)
+  box(x,1.111,z-.038,.323,.008,.287,0x454f4b,sheet)
+  box(x,1.121,z-.071,.167,.022,.134,0x24292a,sheet)
+  bar([x,1.113,z-.084],[x,1.305,z-.052],.118,.077,0x2e3231)
   box(x,1.299,z-.042,.196,.059,.067,0x161c1b,sheet)
-  tablet(f,x,1.301,z,.316,.212,.064,.525,0x2b302e,'检票面',.023)
+  tablet(f,x,1.301,z,.316,.212,.064,.525,0x272b2a,'检票面',.023)
   box(x,1.121,z+.071,.094,.011,.016,0x17201d,sheet)
-  box(x,1.127,z+.072,.065,.003,.007,0x7ab991,sheet)
+  box(x,1.127,z+.072,.065,.003,.007,0x5c8c72,sheet)
 }
 
 function brochures(f,x,z,side){
@@ -64,15 +64,18 @@ export function admissions(f,s){
   stop(u,z,2.175,1.007)
   // Rebated plinths touch the pavement. The lower sill turns the corner
   // and carries the cabinet legs below the tongue-and-groove aprons.
-  box(u,.025,z,2.119,.05,.965,0x393d39)
-  box(u,.083,z,2.098,.084,.924,0x545953)
-  box(u,.129,z,2.066,.024,.9,0x79796d)
-  box(u,.144,z,2.026,.013,.857,0x292924)
+  box(u,.025,z,2.119,.05,.965,0x323632)
+  box(u,.083,z,2.098,.084,.924,0x4c514b)
+  box(u,.129,z,2.066,.024,.9,0x717165)
+  box(u,.144,z,2.026,.013,.857,0x242420)
   wood(u,.183,z,2.043,.069,.882,ebony)
   wood(u,.574,z,1.947,.761,.77,0x3f281e)
   wood(u,.935,z,2.039,.068,.861,ebony)
-  box(u,.978,z,2.09,.033,.92,0x4b4a42)
-  box(u,1.018,z,2.164,.07,.99,0x989687)
+  box(u,.978,z,2.09,.033,.92,0x44433c)
+  box(u,1.018,z,2.164,.07,.99,0x8e8c7e)
+  // Break exact mirror symmetry between the west and east counters:
+  // slightly shifted stack of leaflets, scanner offset, and subtle wood wear.
+  const drift=s>0?.065:-.03
   for(const t of pair){
     const at=k=>z+t*k
     for(const a of pair){
@@ -87,19 +90,19 @@ export function admissions(f,s){
       wood(u,y+(y<.5?.048:-.048),at(.402),1.716,.015,.034,0x694638)
     }
     for(let i=-6;i<=6;i++){
-      const p=((i+6)*19+3+(t+1)*7)%17
-      wood(u+i*.132,.556,at(.384),.129,.525,.032,p<6?0x5c382a:p<13?0x573426:0x60392b)
+      const p=((i+6)*19+3+(t+1)*7+(s>0?5:0))%17
+      wood(u+i*.132,.556,at(.384),.129,.525,.032,p<6?(s>0?0x563426:0x5c382a):p<13?0x573426:0x60392b)
     }
     for(let i=-2;i<=2;i++)
-      wood(u+t*.969,.556,z+i*.131,.035,.526,.128,i%2?0x5c392d:0x623c2e)
+      wood(u+t*.969,.556,z+i*.131,.035,.526,.128,(i+(s>0?1:0))%2?0x5c392d:0x623c2e)
     box(u,.579,at(.414),.659,.329,.029,0x30261e,sheet)
     box(u,.579,at(.431),.622,.297,.012,0x856643,sheet)
     print(u,.579,at(.439),.607,.282,'检票',t<0,.8)
     for(const a of pair)for(const b of pair)
       box(u+a*.318,.579+b*.148,at(.431),.011,.011,.009,0xaa8650,sheet)
   }
-  reader(f,u-s*.656,z+.122)
-  brochures(f,u+s*.704,z+s*.043,s)
+  reader(f,u-s*.656+drift,z+.122+(s>0?-.045:.01))
+  brochures(f,u+s*.704-drift*.8,z+s*.043+(s>0?.035:-.015),s)
 }
 
 // A narrow planting border occupies the blind feet of the screen walls.

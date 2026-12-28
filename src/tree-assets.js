@@ -19,6 +19,14 @@ export function windMaterial(material,kind) {
       vec2 fromWood=uv-vec2(.81,.475);
       float singleBlade=step(.8,uv.x)*step(.0001,dot(fromWood,fromWood));
       vShoot=vec4(hanging,t,1.-step(.8,uv.x),singleBlade);
+      // Local radial direction from crown centroid in view space for macro volume shading.
+      vec3 crownOffset=position-vec3(0.,5.4,0.);
+      crownOffset.y*=0.82;
+      float crownDist=length(crownOffset);
+      vec3 crownLocal=crownDist>0.01?crownOffset/crownDist:vec3(0.,1.,0.);
+      mat3 basis=mat3(modelMatrix*instanceMatrix);
+      vec3 crownWorld=basis*crownLocal;
+      vCrown=vec4(normalize(mat3(viewMatrix)*crownWorld),clamp(crownDist/4.6,0.,1.));
     `,
     reed:`float arm = .034*clamp((uv.y-.13)/.85,0.,1.);`,
     bamboo:`float arm = .038*pow(clamp((uv.y-.13)*1.15,.0,1.),2.);`,
@@ -36,7 +44,6 @@ export function windMaterial(material,kind) {
       #endif
   ` : ''
   const motion=crown ? `
-      mat3 basis=mat3(modelMatrix*instanceMatrix);
       vec3 scale2=vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]));
       // Gusts propagate down a hanging shoot. Keep the free edge lively
       // while the weight of the entire shoot keeps its upward travel small.
@@ -63,8 +70,9 @@ export function windMaterial(material,kind) {
           attribute vec2 uv1;
         #endif
         varying vec4 vShoot;
+        varying vec4 vCrown;
       `+shader.vertexShader
-      shader.fragmentShader='varying vec4 vShoot;\n'+shader.fragmentShader
+      shader.fragmentShader='varying vec4 vShoot;\nvarying vec4 vCrown;\n'+shader.fragmentShader
     }
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
@@ -111,13 +119,25 @@ export function windMaterial(material,kind) {
           // A grouped spray needs a diffuse, upward-facing normal. A
           // curved blade can instead receive the sun on its actual fold.
           float blade=vShoot.w;
-          vec3 cardNormal=leafSurface*(.465+.139*lamina+.071*fall)+skyward*.716;
-          normal=normalize(mix(cardNormal,leafSurface+.33*skyward,blade));
+          // Blend radial crown normal with local spray normal so distant and
+          // mid-range trees read as rounded sunlit volumes from every angle.
+          float crownShell=vCrown.w;
+          float crownCore=smoothstep(.15,.92,vShoot.y);
+          vec3 volumeNormal=vCrown.xyz*.62+skyward*.58;
+          vec3 cardNormal=mix(leafSurface,volumeNormal,.42+.24*crownShell);
+          cardNormal=cardNormal*(.62+.12*lamina+.06*fall)+skyward*(.38+.14*crownCore);
+          normal=normalize(mix(cardNormal,leafSurface+.28*volumeNormal+.16*skyward,blade));
           float lowerFace=smoothstep(-.22,.83,-dot(leafSurface,skyward));
-          diffuseColor.rgb*=mix(vec3(1.),vec3(1.04,1.018,1.31),fall*lowerFace);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(1.063,1.095,1.32),blade*lowerFace);
+          // Deepen inner-crown self-occlusion while letting sun-kissed shell breathe.
+          float canopyAO=mix(.48,1.07,clamp(.18+.36*vShoot.y+.34*crownShell+.24*max(0.,dot(volumeNormal,skyward)),0.,1.));
+          diffuseColor.rgb*=canopyAO;
+          diffuseColor.rgb*=mix(vec3(1.),vec3(1.03,1.015,1.22),fall*lowerFace);
+          diffuseColor.rgb*=mix(vec3(1.),vec3(1.05,1.075,1.20),blade*lowerFace);
+          diffuseColor.rgb*=mix(vec3(.93,.98,.93),vec3(1.03,1.00,.90),smoothstep(.42,.92,vShoot.y)*.42);
           float sap=dot(vec3(.245,.695,.06),diffuseColor.rgb);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(sap),.047+.053*fall+.035*lowerFace);
+          // Subtly tame synthetic bright greens toward natural Jiangnan foliage.
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(sap),.10+.055*fall+.04*lowerFace);
+          diffuseColor.rgb*=vec3(.96,.985,.94);
         `:kind==='reed'?'normal=normalize(normal*.835+skyward*.42);':
           'normal=normalize(normal*(.495+.096*lamina)+skyward*.696);'}
       `)
@@ -126,26 +146,31 @@ export function windMaterial(material,kind) {
         #if NUM_DIR_LIGHTS > 0
           vec3 sunDir=directionalLights[0].direction;
           vec3 toEye=normalize(vViewPosition);
-          float forwardScatter=pow(max(0.,dot(-toEye,sunDir)),3.);
+          float fs=max(0.,dot(-toEye,sunDir));
+          float forwardScatter=fs*fs*fs;
           float backlit=max(.0,-dot(leafSurface,sunDir));
-          float diffusion=(.026+.062*backlit+.125*forwardScatter)*(.43+.68*lamina);
+          float diffusion=(.032+.085*backlit+.175*forwardScatter)*(.43+.68*lamina);
           vec3 filteredSun=mix(directionalLights[0].color,directLight.color,.69);
-          reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.03,1.,.43)*filteredSun*diffusion;
+          reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.05,1.02,.46)*filteredSun*diffusion;
           ${crown?`
-            float edgeLight=(.028+.095*forwardScatter+.023*vShoot.y)*backlit;
-            vec3 tissue=mix(vec3(1.06,.94,.55),vec3(1.09,1.,.704),fall);
+            float edgeLight=(.036+.125*forwardScatter+.032*vShoot.y)*backlit;
+            vec3 tissue=mix(vec3(1.08,.97,.54),vec3(1.10,1.02,.68),fall);
             reflectedLight.indirectDiffuse+=diffuseColor.rgb*filteredSun*tissue*edgeLight*lamina;
             // Pale wax and transmitted light reveal the rolling edges
             // without drawing an outline on the distant tree textures.
             float grazing=1.-clamp(dot(leafSurface,toEye),0.,1.);
-            float tissueLight=(.117+.126*forwardScatter+.066*grazing)*backlit;
+            float tissueLight=(.128+.152*forwardScatter+.072*grazing)*backlit;
             reflectedLight.indirectDiffuse+=diffuseColor.rgb*tissue*filteredSun*blade*
-              (.071+lamina*tissueLight+.077*grazing*grazing);
+              (.076+lamina*tissueLight+.082*grazing*grazing);
           `:''}
           vec3 halfVector=normalize(sunDir+toEye+skyward*.001);
           float glint=pow(max(0.,dot(leafSurface,halfVector)),13.);
           ${crown?'glint*=1.+blade*(1.6+2.4*glint);':''}
-          reflectedLight.directDiffuse+=directLight.color*vec3(.011,.015,.008)*lamina*glint;
+          reflectedLight.directDiffuse+=directLight.color*vec3(.014,.016,.013)*lamina*glint;
+          float upFace=smoothstep(.05,.85,dot(leafSurface,skyward));
+          float rim1=1.-clamp(abs(dot(leafSurface,toEye)),0.,1.);
+          float cuticle=rim1*rim1*rim1*upFace*(.40+.60*lamina);
+          reflectedLight.indirectDiffuse+=vec3(.075,.092,.108)*cuticle*(.45+.55*max(0.,dot(leafSurface,sunDir)))*directLight.color;
         #endif
       `)
   }
@@ -170,6 +195,11 @@ function canopy(source) {
 // transparency pass. The threshold is fixed in screen pixels: standing
 // still between levels must not sparkle as the wind or the clock changes.
 function dissolveBranches(mat){
+  // The crown uses alpha-hashed dissolve for smooth distance transitions.
+  // Solid tree trunks/bark should never dissolve into speckled holes.
+  if(!mat.alphaToCoverage&&!mat.alphaTest){
+    return mat
+  }
   const prior=mat.onBeforeCompile
   const key=mat.customProgramCacheKey()
   mat.customProgramCacheKey=()=>key+'-branch-sampling'
@@ -459,13 +489,21 @@ function bindPass(mesh,state){
   mesh.instanceColor=state.colors
 }
 
-function submit({mesh,items,level},state,planes,shadow){
+function submit({mesh,items,level,isBark},state,planes,shadow,reflected=false){
   let n=0,changed=false,blending=false
   const {matrices,colors,tier,plants}=state
   for(const {tree,bounds} of items){
-    const x=tree.level
-    if(!tree.active||Math.abs(x-level)>=1||(!shadow&&!inFrame(planes,bounds)))continue
-    const mix=Math.fround((x>level?-1:1)*(x%1))
+    const x=reflected?tree.mirrorLevel:tree.level
+    if(!tree.active)continue
+    if(isBark||reflected){
+      // Avoid double-drawing opaque trunks during LOD cross-fade and keep
+      // reflection passes single-LOD for massive triangle reduction.
+      if(Math.round(x)!==level)continue
+    }else{
+      if(Math.abs(x-level)>=1)continue
+    }
+    if(!shadow&&!inFrame(planes,bounds))continue
+    const mix=(isBark||reflected)?0:Math.fround((x>level?-1:1)*(x%1))
     if(tier.array[n]!==mix){
       tier.array[n]=mix
       blending=true
@@ -575,6 +613,7 @@ export async function plantTrees(scene,plants,world) {
       }
       const direct=treePass(geometry,subset.length)
       const mirror=treePass(geometry,subset.length)
+      const isBark=part==='Bark'
       const mesh=new T.InstancedMesh(direct.geometry,templates.get(surface),subset.length)
       mesh.name='园树 · '+o.name.replace(kind,id)
       mesh.castShadow=mesh.receiveShadow=true
@@ -584,7 +623,7 @@ export async function plantTrees(scene,plants,world) {
       subset.forEach((t,i)=>mesh.setMatrixAt(i,t.matrix))
       mesh.computeBoundingSphere()
       const items=subset.map(tree=>({tree,bounds:crownBounds(geometry.boundingBox,tree.matrix)}))
-      batches.push({mesh,direct,mirror,level:Number(lod),items})
+      batches.push({mesh,direct,mirror,level:Number(lod),items,isBark})
       bindPass(mesh,direct)
       scene.add(mesh)
     }
@@ -603,16 +642,24 @@ export async function plantTrees(scene,plants,world) {
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     for(const tree of plants){
       tree.active=shadow||inFrame(frustum.planes,tree.box)
-      // Both reflections retain the main camera's optical level and
-      // transition weight, even when the crown is only seen in water.
-      if(reflected)continue
+      if(reflected){
+        // Keep near water reflections crisp; step down distant/blurred
+        // pavement reflections to avoid drawing millions of sub-pixel leaves.
+        if(root.userData.pavementMirror){
+          tree.mirrorLevel=2
+        }else{
+          const dist=camera.position.distanceTo(tree.focus)
+          tree.mirrorLevel=Math.min(2,Math.max(Math.round(tree.level),dist>12?2:1))
+        }
+        continue
+      }
       const distance=camera.position.distanceTo(tree.focus)
       const level=crownLevel(tree,distance,camera.zoom,handheld.matches)
       // Only one model casts into the static sunlight atlas. Overdrawing
       // both for this pass would artificially double its leaf coverage.
       tree.level=camera.userData.solar?(tree.distant||tree.secondary?2:1):shadow?Math.round(level):level
     }
-    for(const b of batches)submit(b,reflected?b.mirror:b.direct,frustum.planes,shadow)
+    for(const b of batches)submit(b,reflected?b.mirror:b.direct,frustum.planes,shadow,reflected)
   }
   scene.onAfterRender=function(renderer,root,camera,...rest){
     if(camera.isPerspectiveCamera&&camera.position.y<0)

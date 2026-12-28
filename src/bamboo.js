@@ -20,7 +20,8 @@ export function internode(){
 }
 
 export function bambooSkin(){
-  const material=new T.MeshStandardMaterial({roughness:.55})
+  // Subtle natural bamboo wax sheen (slightly smoother culm surface).
+  const material=new T.MeshStandardMaterial({roughness:.44})
   material.name='毛竹 · 竹青与箨痕'
   material.customProgramCacheKey=()=>'bamboo-bloom-v1'
   material.onBeforeCompile=shader=>{
@@ -54,10 +55,11 @@ export function bambooSkin(){
       float scar=1.-smoothstep(.003,.019+fwidth(h),abs(h-.978));
       float powder=smoothstep(.56,.948,h)*(1.-smoothstep(.936,.982,h));
       float lightness=.78+.33*age+.13*fleck+.2*(wax-.5)*fine+.15*(strand-.5)*fine;
-      diffuseColor.rgb*=lightness*vec3(.93+.28*age,1.,1.08-.13*age);
-      diffuseColor.rgb+=vec3(.09,.087,.057)*powder*(.12+age*.43);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.231,.098),ridge*(.4+.41*fleck));
-      diffuseColor.rgb*=1.-.51*scar;
+      diffuseColor.rgb*=lightness*vec3(.92+.26*age,1.,1.06-.12*age);
+      // Slightly crisper powdery white node bloom ring seen on mature Suzhou moso bamboo.
+      diffuseColor.rgb+=vec3(.115,.11,.078)*powder*(.18+age*.48);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.215,.088),ridge*(.45+.42*fleck));
+      diffuseColor.rgb*=1.-.56*scar;
     `)
   }
   return material

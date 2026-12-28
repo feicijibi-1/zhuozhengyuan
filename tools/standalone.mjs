@@ -6,7 +6,7 @@ import {mkdirSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const output=process.argv.find(s=>s.startsWith('--out='))?.slice(6)||'拙政园漫游-荷风写实版.html'
-assert(output.endsWith('.html')&&/^(?:screens\/loops\/[a-zA-Z0-9_-]+\.html|拙政园漫游-(?:荷风写实版|叶影版|林泉版|三园版|光庭版)\.html)$/.test(output))
+assert(output.endsWith('.html')&&/^(?:screens\/loops\/[a-zA-Z0-9_-]+\.html|拙政园漫游-(?:荷风写实版|叶影版|林泉版|三园版|光庭版|写实精修版)\.html)$/.test(output))
 const store='virtual:embedded-garden'
 const moduleText=`
 import {DefaultLoadingManager} from 'three'

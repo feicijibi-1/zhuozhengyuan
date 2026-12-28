@@ -51,9 +51,11 @@ function leafSkin(){
 }
 
 function sway(m,blade=false){
+  const prior=m.onBeforeCompile
   const key=m.customProgramCacheKey()
   m.customProgramCacheKey=()=>key+(blade?' loquat leaf':' loquat stem')
-  m.onBeforeCompile=shader=>{
+  m.onBeforeCompile=(shader,renderer)=>{
+    prior?.call(m,shader,renderer)
     bindWind(shader)
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n transformed+=gustAt(position)*(.035*smoothstep(1.28,4.45,position.y)'+
@@ -170,9 +172,81 @@ export function loquat(scene,world){
   group.name='枇杷园 · 果树石桌'
   const stone=surface('granite',0xffffff,T.DoubleSide)
   stone.name='枇杷园 · 青石'
+  // Soften repetitive swirling granite streaks into aged, slightly mossy Suzhou bluestone.
+  stone.customProgramCacheKey=()=>'garden:loquat-stone-aged'
+  stone.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vSeatWorld;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvSeatWorld=(modelMatrix*vec4(transformed,1.)).xyz;'
+    )
+    shader.fragmentShader='varying vec3 vSeatWorld;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>',`
+      #include <color_fragment>
+      {
+        float lumS=dot(diffuseColor.rgb,vec3(.299,.587,.114));
+        // Compress high-contrast streaks toward quiet weathered grey limestone.
+        diffuseColor.rgb=mix(vec3(lumS),diffuseColor.rgb,.45);
+        float baseAO=smoothstep(.0,.16,vSeatWorld.y);
+        float moss=smoothstep(.25,.78,sin(vSeatWorld.x*7.1+vSeatWorld.z*5.3)*.5+.5)*(1.-baseAO*.65);
+        diffuseColor.rgb*=mix(vec3(.78,.80,.74),vec3(1.),baseAO);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.30,.17),moss*.22);
+      }
+      `
+    )
+  }
   const bark=surface('granite',0xffffff,T.DoubleSide)
   bark.name='枇杷园 · 老皮'
-  const fruitSkin=new T.MeshStandardMaterial({name:'枇杷 · 果皮',roughness:.651,vertexColors:true})
+  // Replace smooth stone look with fissured, lenticel-spotted, mossy loquat bark.
+  bark.customProgramCacheKey=()=>'garden:loquat-bark-aged-uv'
+  bark.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vLoqBark;\nvarying vec2 vLoqUV;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvLoqUV=uv;\nvLoqBark=(modelMatrix*vec4(transformed,1.)).xyz;'
+    )
+    shader.fragmentShader='varying vec3 vLoqBark;\nvarying vec2 vLoqUV;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>',`
+      #include <color_fragment>
+      {
+        float y=vLoqBark.y;
+        float a=vLoqUV.x*6.2831853;
+        float warp=sin(y*3.7+a*2.)*1.3+cos(y*9.1-a*3.)*.55;
+        float fissure=smoothstep(.15,.85,sin(a*11.+warp)*.5+.5);
+        float plate=sin(a*23.-y*7.5+warp*.8)*.5+.5;
+        float micro=sin(a*47.+y*29.)*cos(a*31.-y*19.)*.5+.5;
+        float lenticel=smoothstep(.82,.96,sin(y*34.+sin(a*5.)*1.9)*cos(a*7.+y*2.1));
+        float rootAO=smoothstep(.0,.42,y);
+        float lichen=smoothstep(.58,.86,sin(y*2.7+a*3.1)*cos(y*4.3-a*2.3)*.5+.5)*smoothstep(.15,1.6,y);
+        float moss=smoothstep(.26,.76,sin(y*3.4+a*4.2+warp*.4)*.5+.5)*(1.-rootAO*.68);
+        vec3 baseBark=mix(vec3(.24,.21,.19),vec3(.56,.51,.45),fissure*.62+plate*.26+micro*.12);
+        baseBark=mix(baseBark,vec3(.68,.64,.57),lenticel*.38);
+        baseBark=mix(baseBark,vec3(.48,.52,.44),lichen*.28);
+        baseBark=mix(baseBark,vec3(.19,.26,.13),moss*.56);
+        float lumV=dot(diffuseColor.rgb,vec3(.299,.587,.114));
+        vec3 neutralV=mix(vec3(lumV),diffuseColor.rgb,.45);
+        diffuseColor.rgb=neutralV*baseBark*2.45*mix(.58,1.,rootAO);
+      }
+      `
+    ).replace(
+      '#include <normal_fragment_maps>',`
+      #include <normal_fragment_maps>
+      {
+        float by=vLoqBark.y;
+        float ba=vLoqUV.x*6.2831853;
+        float bw=sin(by*3.7+ba*2.)*1.3+cos(by*9.1-ba*3.)*.55;
+        float bf=smoothstep(.15,.85,sin(ba*11.+bw)*.5+.5);
+        float bp=sin(ba*23.-by*7.5+bw*.8)*.5+.5;
+        float bm=sin(ba*47.+by*29.)*cos(ba*31.-by*19.)*.5+.5;
+        float bl=smoothstep(.82,.96,sin(by*34.+sin(ba*5.)*1.9)*cos(ba*7.+by*2.1));
+        float barkH=(bf*.55+bp*.30+bl*.22+bm*.12)*.0016;
+        vec3 bdx=dFdx(-vViewPosition),bdy=dFdy(-vViewPosition);
+        vec3 br1=cross(bdy,normal),br2=cross(normal,bdx);
+        float bdet=dot(br1,bdx);
+        normal=normalize(normal+sign(bdet)*(br1*dFdx(barkH)+br2*dFdy(barkH))/max(1e-7,abs(bdet)));
+      }
+      `
+    )
+  }
+  const fruitSkin=new T.MeshStandardMaterial({name:'枇杷 · 果皮',roughness:.72,vertexColors:true,color:0xe8d9be})
   const seats=meshBatch('石案与鼓凳',stone)
   const stem=meshBatch('斜干与簇枝',sway(bark))
   const crowns=meshBatch('枇杷 · 卷叶',sway(leafSkin(),true))

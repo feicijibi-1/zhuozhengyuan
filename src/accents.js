@@ -146,7 +146,8 @@ const furnishings={
       float gap=length(max(rim,vec2(0.)))-.006;
       shade+=.43*(1.-smoothstep(-.001,.011,gap))+.22*(1.-smoothstep(.0,.045,gap));
       furnishContact=1.-shade;
-      reflectionWeight=max(.0,.047+.062*fibres);
+      roughnessFactor=clamp(.24-fibres*.36+wax*.14,.16,.44);
+      reflectionWeight=max(.0,.078+.068*fibres);
     }else if(part==4){
       vec2 tray=abs(fp.xz-vec2(-.253,-.31));
       float trim=max(tray.x-.281,tray.y-.151);

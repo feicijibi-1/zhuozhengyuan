@@ -83,23 +83,25 @@ function finish(kind){
     vec2 meters=positionOfTile.xz+vec2(.584,.791)*positionOfTile.y;
     vec2 shelf=vec2(meters.x-.431*meters.y,meters.y+.289*positionOfTile.x);
     vec3 clayWash=texture2D(kilnStain,shelf*.437+vec2(.12,.073)).rgb;
+    float broadPatch=texture2D(kilnStain,shelf*.145+vec2(.31,-.19)).g-.45;
     float fine=texture2D(kilnStain,mat2(2.63,.82,-1.02,2.85)*meters).g;
     float pale=clamp((clayWash.g-.454)*2.,-.67,.77);
     float pit=clamp((fine-.41)*3.2,-.66,.77);
     float waterway=clamp(.12+.43*drain+.32*course+.31*overlap+.14*ridge,0.,1.);
     float efflorescence=smoothstep(.246,.72,pale+.229*pit)*(.2+.64*waterway+.28*ridge);
-    float spores=smoothstep(.342,.717,-pale-.59*pit+.12*northward);
-    float lichen=spores*(.03+.28*waterway+.16*ridge+.084*course)*(.32+.68*upturned);
-    float aged=clamp(.027+.052*hang+.119*overlap+.042*drain+.055*waterway-.047*cover,0.,.34);
+    float spores=smoothstep(.28,.69,-pale-.54*pit+.16*northward);
+    float lichen=spores*(.06+.39*waterway+.22*ridge+.12*course)*(.32+.68*upturned);
+    float aged=clamp(.03+.055*hang+.135*overlap+.048*drain+.062*waterway-.055*cover,0.,.36);
     float waterFilm=clamp(.4*upturned+.265*waterway+.231*hang+.15*course,0.,1.)*kilnWet;
-    vec3 patina=diffuseColor.rgb*(1.+batchVariation+.069*pit+.042*pale-aged-.146*waterFilm);
-    patina=mix(patina,vec3(.063,.079,.036)*(1.+.25*pit),lichen);
+    // Enhance kiln batch variation across individual clay tiles + subtle broad roof weathering.
+    vec3 patina=diffuseColor.rgb*(1.+batchVariation*1.45+broadPatch*.19*basin+.075*pit+.048*pale-aged-.146*waterFilm);
+    patina=mix(patina,vec3(.058,.076,.032)*(1.+.25*pit),lichen);
     patina+=vec3(.021,.019,.014)*efflorescence;
-    patina+=vec3(.012,.011,.009)*(.67*rim+.72*petals+.29*cover+.23*hang);
+    patina+=vec3(.014,.013,.011)*(.72*rim+.76*petals+.32*cover+.25*hang);
     float amount=fired*kilnStrength;
     diffuseColor.rgb=mix(diffuseColor.rgb,max(vec3(.002),patina),amount);
-    float clayRoughness=mix(.772,roughnessFactor,.69)+.083*lichen-.048*rim-.189*waterFilm+.043*pit;
-    roughnessFactor=mix(roughnessFactor,clamp(clayRoughness,.354,.966),amount);
+    float clayRoughness=mix(.74,roughnessFactor,.66)+.09*lichen-.065*rim-.05*cover+.06*broadPatch-.189*waterFilm+.043*pit;
+    roughnessFactor=mix(roughnessFactor,clamp(clayRoughness,.34,.966),amount);
     // Local changes are fractions of a millimetre. Capping the slope
     // protects the grazing silhouette of a narrow finial or hollow roll.
     float h=(.00019*pit+.00047*efflorescence+.00042*lichen+.00068*petals

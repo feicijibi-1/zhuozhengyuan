@@ -108,11 +108,11 @@ def bark_tile(kind):
     colonies=grain(32,31)+grain(89,87)*.47+patches*.78+chips*.23
     lichen=np.clip((colonies-1.67)*6,0.,1.)
     fringe=np.clip(1.-np.abs(colonies-1.76)*13.,0.,1.)
-    value=.507+height*.37+sun+.24*(patches-.5)+rng.normal(0.,.068,x.shape)
-    rgb=value[...,None]*[(1.,.987,.978),(1.,.936,.87),(.945,.992,.943)][kind]
-    rgb+=(lichen+.34*fringe)[...,None]*[.137,.227,.186]
+    value=.502+height*.42+sun*1.18+.26*(patches-.5)+rng.normal(0.,.074,x.shape)
+    rgb=value[...,None]*[(1.,.985,.972),(1.03,.92,.83),(.94,.99,.935)][kind]
+    rgb+=(lichen*1.12+.38*fringe)[...,None]*[.138,.232,.182]
     if kind==1:
-        rgb+=(edge*plate+.29*fissure)[...,None]*[.178,.052,-.043]
+        rgb+=(edge*plate+.34*fissure)[...,None]*[.195,.058,-.046]
     return np.dstack((rgb,np.ones(x.shape))).astype('f')
 
 

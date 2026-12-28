@@ -121,29 +121,45 @@ void main(){
   vec2 wind=vec2(.0041,.0031)*t;
   vec2 plane=ray.xz/(.175+v);
   vec2 path=plane+wind;
-  float cloudiness=wisps(path*vec2(1.52,3.81)+3.17,t);
-  float wispy=wisps(path*vec2(4.1,12.5)+cloudiness*3.8+wind*.58,t);
-  float filaments=smoothstep(.4,.745,cloudiness*.49+wispy*.51);
+  float filaments=0.;
+  vec3 day=vec3(0.);
+  if(rain<.999||night>.001){
+    float cloudiness=wisps(path*vec2(1.52,3.81)+3.17,t);
+    float wispy=wisps(path*vec2(4.1,12.5)+cloudiness*3.8+wind*.58,t);
+    filaments=smoothstep(.4,.745,cloudiness*.49+wispy*.51);
+  }
   vec3 d=advect(ray,sunPosition,drift);
   vec3 sky=lookupSky(d,yaw);
   float lum=dot(sky,vec3(.2126,.7152,.0722));
-  vec3 day=mix(sky,vec3(lum),.27)*vec3(1.74,2.04,2.12);
-  day=day/(1.+day*.498);
   float bank=smoothstep(.32,.88,lum);
-  float sun=max(0.,dot(ray,sunPosition));
-  day=mix(day,vec3(.71,.79,.825),filaments*(.035+.121*(1.-bank)));
-  day+=vec3(1.,.889,.714)*(.219*pow(sun,95.)+clearSun*2.*pow(sun,2240.));
-  float warmth=morning+evening;
-  if(warmth>.001){
-    vec3 ambient=vec3(0.);
-    if(morning>.0001)ambient+=morning*lowSun(ray,v,riseDirection,0.,drift,filaments);
-    if(evening>.0001)ambient+=evening*lowSun(ray,v,setDirection,1.,drift,filaments);
-    day=day*(1.-min(1.,warmth))+ambient/max(1.,warmth);
+  if(rain<.999){
+    day=mix(sky,vec3(lum),.27)*vec3(1.74,2.04,2.12);
+    day=day/(1.+day*.498);
+    float sun=max(0.,dot(ray,sunPosition));
+    day=mix(day,vec3(.71,.79,.825),filaments*(.035+.121*(1.-bank)));
+    day+=vec3(1.,.889,.714)*(.219*pow(sun,95.)+clearSun*2.*pow(sun,2240.));
+    float warmth=morning+evening;
+    if(warmth>.001){
+      vec3 ambient=vec3(0.);
+      if(morning>.0001)ambient+=morning*lowSun(ray,v,riseDirection,0.,drift,filaments);
+      if(evening>.0001)ambient+=evening*lowSun(ray,v,setDirection,1.,drift,filaments);
+      day=day*(1.-min(1.,warmth))+ambient/max(1.,warmth);
+    }
   }
-  vec3 wet=mix(vec3(.206,.264,.321),vec3(.699,.745,.789),
-               clamp(.32*lum/(.47+lum)+.98*(.69*cloudiness+.31*wispy),0.,1.));
-  vec3 color=mix(day,wet,rain);
-  if(night>.001)color=mix(color,nightSky(ray,v,filaments,bank),night);
+  // Soften overcast stratus layers for rainy/storm skies so clouds read as
+  // misty Jiangnan cover rather than combed diagonal cirrus streaks.
+  float stratusB=0.;
+  vec3 color=day;
+  if(rain>.001){
+    float stratusA=wisps(path*vec2(1.45,1.95)+3.17,t);
+    stratusB=wisps(path*vec2(2.6,3.1)+stratusA*1.35+wind*.45,t);
+    float overcast=clamp(.62*stratusA+.38*stratusB,0.,1.);
+    vec3 wet=mix(vec3(.232,.284,.336),vec3(.705,.746,.784),
+                 clamp(.28*lum/(.47+lum)+.84*overcast,0.,1.));
+    color=mix(day,wet,rain);
+  }
+  if(night>.001)color=mix(color,nightSky(ray,v,mix(filaments,stratusB*.55,rain),bank),night);
+  float warmth=morning+evening;
   color=mix(horizon,color,smoothstep(0.,mix(.22,.097,warmth),v));
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
@@ -217,8 +233,9 @@ void main(){
   float crisp=1.-smoothstep(.008,.048,pixelSpan);
   float collar=(1.-smoothstep(.002,.04,clearance))*crisp;
   float cover=shore.r;
-  n+=vec2(.51,1.)*.007*sin(11.*q.y+9.*b+time*2.65+3.*a);
-  n+=vec2(-.69,.54)*.008*sin(22.*q.x+13.*a-time*3.2);
+  float midFade=1.-smoothstep(.032,.11,pixelSpan);
+  n+=vec2(.51,1.)*.0065*sin(11.*q.y+9.*b+time*2.65+3.4*a)*midFade;
+  n+=vec2(-.69,.54)*.0072*sin(22.*q.x+13.*a+2.2*b-time*3.2)*midFade;
   // Short wind waves are distributed in patches. Filter out frequencies
   // that cannot fit a pixel at grazing angles.
   vec4 phase=vec4(17.58,25.44,42.55,58.82)*q.x+vec4(-2.6,8.4,-16.2,11.4)*q.y;
@@ -229,15 +246,17 @@ void main(){
   n+=vec2(dot(wave,vec4(.78,.95,.52,.91)),dot(wave,vec4(-.72,-.33,-.93,-.48)))*(.15+1.9*b);
   // The same moving fronts that bend the willows and stems modulate
   // long waves and the packet of wind ripples. Calm water in the lee
-  // of the stone deck preserves legible near-field reflections.
+  // of the stone deck preserves legible near-field reflections while
+  // open pond centres carry gentle layered wind texture.
   vec3 gust=gustAt(worldPosition.xyz);
-  float breath=max(0.,.27+.43*windStrength+.4*gust.x+.42*a);
+  float calmPatch=smoothstep(.25,.78,noise2(p*.095+vec2(3.1,-1.7)+flow*.04));
+  float breath=max(0.,.22+.39*windStrength+.36*gust.x+.38*a)*mix(.58,1.18,calmPatch);
   vec4 kx=vec4(2.35,5.61,7.65,9.58);
   vec4 kz=vec4(2.13,1.63,5.45,-2.91);
   vec4 crests=cos(kx*p.x+kz*p.y+time*vec4(5.58,7.57,9.6,9.91)+vec4(a,b,b,a)*1.65);
   vec4 swell=crests*vec4(.0023,.00077,.00071,.00042);
   n+=vec2(dot(swell,kx),dot(swell,kz));
-  n*=(.17+.89*breath+.34*rain)*(1.-.56*cover);
+  n*=(.14+.86*breath+.34*rain)*(1.-.74*cover);
   if(fishPresent>.5&&dist<13.){
     for(int i=0;i<4;i++){
       vec2 delta=p-wakes[i].xy;
@@ -341,10 +360,10 @@ void main(){
   }
   float reflectance=.065+.881*f+.068*rain;
   reflectance=min(.977,reflectance+(.033+.071*shore.g)*(1.-look.y));
-  float damp=(1.-smoothstep(-.025,.196,clearance))*(1.-smoothstep(.036,.105,pixelSpan));
-  deep*=1.-.56*damp;
-  vec3 color=mix(deep,mirror*vec3(.944,.98,.964),reflectance);
-  color*=1.-.23*damp;
+  float damp=(1.-smoothstep(-.025,.24,clearance))*(1.-smoothstep(.036,.105,pixelSpan));
+  deep*=1.-.62*damp;
+  vec3 color=mix(deep,mirror*vec3(.93,.968,.955),reflectance);
+  color*=1.-.26*damp;
   color+=vec3(.23,.265,.29)*highlights*(1.-.74*night);
   vec3 sparkle=mix(vec3(1.,.91,.68),vec3(1.,.743,.43),morning);
   sparkle=mix(sparkle,vec3(1.,.501,.182),evening);
@@ -401,8 +420,8 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
   sun.shadow.mapSize.set(shadowSize,shadowSize)
   Object.assign(sun.shadow.camera,{left:-71,right:71,top:68,bottom:-68,near:5,far:190})
   sun.shadow.camera.updateProjectionMatrix()
-  sun.shadow.normalBias=.025
-  sun.shadow.bias=-.00010
+  sun.shadow.normalBias=.038
+  sun.shadow.bias=-.00018
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate=false
@@ -411,7 +430,7 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
   scene.fog=mist
   const rain=rainfall(renderer,u,roofMap,small)
   const water=new Water(new T.PlaneGeometry(264,116),{
-    textureWidth:small?640:1536, textureHeight:small?576:1024, fog:true,
+    textureWidth:small?640:960, textureHeight:small?576:640, fog:true,
     sunDirection:fromSun
   })
   water.rotation.x=-Math.PI/2
@@ -465,7 +484,7 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
     if(view===camera&&!seesPond(view))return
     const {time,night,rain}=u
     if(!dirtySky&&lastView.equals(view.matrixWorld)&&lastProjection.equals(view.projectionMatrix)&&
-       lastNight===night.value&&lastRain===rain.value&&time.value-lastReflection<(rain.value?.086:.135))return
+       lastNight===night.value&&lastRain===rain.value&&time.value-lastReflection<(rain.value?.11:.16))return
     dirtySky=false
     lastView.copy(view.matrixWorld)
     lastProjection.copy(view.projectionMatrix)
@@ -480,11 +499,29 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
     wu.depthScale.value=e[9]+Math.abs(e[1])/P[0]+Math.abs(e[5])/P[5]-h*(1+P[10])/P[14]
     // Three's planar reflection restores the target, but drops the active
     // cube face. Keep all six faces intact when baking the window atlas.
+    // Skip strictly flat/sub-pixel ground and meniscus decals in planar water
+    // reflections while keeping all buildings, walls, trees, lotus and rocks.
+    const hidden=[]
+    for(const child of scene.children){
+      if(!child.visible)continue
+      const n=child.name||''
+      if(n==='园路 · 细草与落叶'||n==='背风水湾 · 浮萍'||n==='荷梗 · 弯月水线'){
+        hidden.push(child)
+        child.visible=false
+      }
+    }
     const target=renderer.getRenderTarget()
-    if(!target?.isWebGLCubeRenderTarget)return renderReflection.call(this,renderer,scene,view,...args)
+    const restore=()=>{for(const child of hidden)child.visible=true}
+    if(!target?.isWebGLCubeRenderTarget){
+      try{return renderReflection.call(this,renderer,scene,view,...args)}
+      finally{restore()}
+    }
     const face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel()
     try{renderReflection.call(this,renderer,scene,view,...args)}
-    finally{renderer.setRenderTarget(target,face,level)}
+    finally{
+      restore()
+      renderer.setRenderTarget(target,face,level)
+    }
   }
   scene.add(hemi,sun,sun.target,sky,water,rain)
   const mode={night:false,rain:false,sun:'day',
@@ -529,23 +566,25 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
     const morning=u.morning.value,evening=u.evening.value
     const low=(c,first,last)=>c.lerp(new T.Color(first),morning).lerp(new T.Color(last),evening)
     const tint=(c,day,wet,dark,storm)=>c.set(day).lerp(new T.Color(wet),r).lerp(new T.Color(dark).lerp(new T.Color(storm),r),n)
-    tint(mist.color,0xd8e7e8,0xb7c9cd,0x203855,0x233348)
+    tint(mist.color,0xc8dce6,0xb7c9cd,0x1d3450,0x213146)
     low(mist.color,0xf3e9d6,0xe2baa3)
     u.horizon.value.copy(mist.color)
-    tint(u.zenith.value,0x68a9d1,0x76858f,0x091934,0x102038)
-    tint(wu.waterColor.value,0x46583c,0x3d5351,0x10314a,0x182f3b)
-    low(wu.waterColor.value,0x485b40,0x3c4b39)
-    mist.density=.0041+.0209*r+.0048*n+.0062*morning+.0038*evening
-    tint(hemi.color,0xe3edff,0xcedeee,0x799bdc,0x7691b6)
-    tint(hemi.groundColor,0xb5c2ad,0xa7afb8,0x8c7490,0x6e7183)
+    tint(u.zenith.value,0x589bc8,0x76858f,0x091934,0x102038)
+    tint(wu.waterColor.value,0x3d5136,0x3a504e,0x0f2d45,0x162c38)
+    low(wu.waterColor.value,0x45583d,0x3a4937)
+    // Clearer Jiangnan afternoon air so midground trees (25–50 m) keep crisp
+    // depth contrast instead of washing into milky green-grey haze.
+    mist.density=.0024+.0195*r+.0046*n+.0054*morning+.0036*evening
+    tint(hemi.color,0xd8e8ff,0xcedeee,0x7090d4,0x708bb0)
+    tint(hemi.groundColor,0xaeb9a4,0xa5adb6,0x6c6e80,0x606678)
     low(hemi.color,0xdaf1ff,0xbecbff)
     low(hemi.groundColor,0xcab79a,0xae8978)
-    hemi.intensity=(1.08+.58*r)*(1.-.31*n-.025*morning-.20*evening)
-    scene.environmentIntensity=(.517-.082*r)*(1.-.92*n-.24*morning-.56*evening)
-    tint(sun.color,0xffeed5,0xe2edff,0x8bbafa,0x8bb1da)
-    low(sun.color,0xffd491,0xffa15c)
-    sun.intensity=(3.92-.70*morning-.91*evening)*(1.-.84*r)*(1.-.72*n)*u.clearSun.value
-    lamps.forEach(mat=>mat.emissiveIntensity= .068+2.55*n+.15*r+.54*evening)
+    hemi.intensity=(0.94+.56*r)*(1.-.31*n-.03*morning-.20*evening)
+    scene.environmentIntensity=(.46-.075*r)*(1.-.92*n-.24*morning-.56*evening)
+    tint(sun.color,0xffebd0,0xe2edff,0x99bef2,0x8bb1da)
+    low(sun.color,0xffd088,0xff9e56)
+    sun.intensity=(4.35-.72*morning-.92*evening)*(1.-.84*r)*(1.-.72*n)*u.clearSun.value
+    lamps.forEach(mat=>mat.emissiveIntensity= .028+2.28*n+.14*r+.52*evening)
   }
   light()
   function update(time,dt,windowsReady=true){

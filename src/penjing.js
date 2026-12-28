@@ -108,6 +108,29 @@ export function penjing(scene,world){
   const g=new T.Group()
   g.name='盆景园 · 咫尺山林'
   const ceramic=new T.MeshStandardMaterial({name:'窑变釉',vertexColors:true,roughness:.339,side:T.DoubleSide})
+  // Subtle kiln-glaze mottling, weathered rim patina, and damp pot-foot shading.
+  ceramic.customProgramCacheKey=()=>'garden:penjing-glaze-v1'
+  ceramic.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vPotWorld;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvPotWorld=(modelMatrix*vec4(transformed,1.)).xyz;'
+    )
+    shader.fragmentShader='varying vec3 vPotWorld;\n'+shader.fragmentShader.replace(
+      '#include <roughnessmap_fragment>',`
+      #include <roughnessmap_fragment>
+      {
+        float kiln=sin(vPotWorld.x*19.+.7*cos(vPotWorld.z*23.+vPotWorld.y*14.))*.5+.5;
+        float fleck=sin(vPotWorld.x*53.+vPotWorld.y*67.-vPotWorld.z*49.)*.5+.5;
+        float rimPatina=smoothstep(.92,1.18,vPotWorld.y);
+        float footAO=smoothstep(.68,.84,vPotWorld.y);
+        diffuseColor.rgb*=mix(vec3(.80,.82,.79),vec3(1.),footAO);
+        diffuseColor.rgb*=vec3(.92+.16*kiln,.93+.14*kiln,.95+.12*kiln);
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.08,1.03,.92),fleck*.18+rimPatina*.12);
+        roughnessFactor=clamp(.28+.24*kiln+.10*fleck-.06*rimPatina,.22,.64);
+      }
+      `
+    )
+  }
   const grey=surface('granite',0xffffff,T.DoubleSide)
   grey.name='盆景园 · 座石'
   const plain=new T.MeshStandardMaterial({name:'老干与植土',vertexColors:true,roughness:.956,side:T.DoubleSide})

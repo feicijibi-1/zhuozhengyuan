@@ -101,15 +101,16 @@ const plaster=`
     spring=sill*(.59+.8*ridges-.43*fleck)+.92*runnel;
     seam*=.72+.66*spring+.48*groove;
   }
-  float mineral=.069*ridges+.073*repairs-.32*seam-.125*groove;
-  float falloff=.118*damp+.226*stain+.133*spring;
-  carry=clamp(.6*plinth+stain+.27*damp+.42*spring,0.,1.);
-  wetEdge=clamp(.43*plinth+.73*stain+.59*spring,0.,1.);
+  float mineral=.048*ridges+.052*repairs-.24*seam-.12*groove;
+  float falloff=.145*damp+.275*stain+.145*spring;
+  carry=clamp(.64*plinth+stain*1.12+.29*damp+.44*spring,0.,1.);
+  wetEdge=clamp(.46*plinth+.78*stain+.62*spring,0.,1.);
   float soot=.064*salt*plinth;
-  vec3 tone=vec3(1.+mineral-falloff+soot)-vec3(.128,.081,.167)*mould;
-  tone-=vec3(.017,.008,-.012)*repairs;
+  // Slightly warmer aged limewash with softer cloud mottling and cleaner rain streaks.
+  vec3 tone=vec3(1.+mineral-falloff+soot)-vec3(.135,.088,.172)*mould;
+  tone-=vec3(.014,.009,-.010)*repairs;
   tone-=vec3(.145,.108,.083)*wetEdge*soak;
-  diffuseColor.rgb*=max(vec3(.49),tone);
+  diffuseColor.rgb*=max(vec3(.46),tone);
   float relief=.0012*ridges+.00045*repairs-.0013*seam-.00031*falloff;
 `
 const masonry=`

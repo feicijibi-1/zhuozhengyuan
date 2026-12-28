@@ -39,8 +39,8 @@ void main(){
   float scale=min(.92,.18+z*.115);
   float reach=min(105.,scale/footprint);
   float occ=0.;
-  for(int k=0;k<24;k++){
-    float f=(float(k)+.5)/24.;
+  for(int k=0;k<8;k++){
+    float f=(float(k)+.5)/8.;
     float radius=1.6+reach*f*f;
     vec2 offset=floor(direction*radius+.5)*pixel;
     direction=turn*direction;
@@ -49,7 +49,7 @@ void main(){
     float vertical=(dot(delta,N)-max(.0013,footprint*.27))*inversesqrt(d2);
     occ+=max(0.,vertical-.063)*max(0.,1.-d2/(scale*scale));
   }
-  float ao=max(.34,1.-.087*occ*(1.-smoothstep(26.,48.,z)));
+  float ao=max(.34,1.-.261*occ*(1.-smoothstep(26.,48.,z)));
   gl_FragColor=vec4(vec3(ao),1.);
 }`
 
@@ -104,7 +104,7 @@ void main(){
     weights+=w;
   }
   float avg=exp2(meter/weights);
-  float boost=clamp(log2(.111/max(.005,avg))*.662,0.,2.62);
+  float boost=clamp(log2(.122/max(.005,avg))*.67,0.,2.72);
   boost*=1.-.956*dusk;
   float last=texture2D(previous,vec2(.5)).r*3.;
   float rate=boost<last?4.7:1.87;
@@ -160,15 +160,17 @@ void main(){
   float ao=textureLod(aoMap,st,0.).r*2.;
   float amount=2.;
   if(z<48.){
-    for(int x=-1;x<=1;x++){
-      for(int y=-1;y<=1;y++){
-        if(x==0&&y==0)continue;
-        vec2 p=st+vec2(float(x),float(y))*pixel;
-        float dz=(eyeZ(p)-z)/(.014+z*.006);
-        float w=1./(1.+dz*dz);
-        amount+=w;
-        ao+=w*textureLod(aoMap,p,0.).r;
-      }
+    vec2 axial[4];
+    axial[0]=vec2(1.,0.);
+    axial[1]=vec2(-1.,0.);
+    axial[2]=vec2(0.,1.);
+    axial[3]=vec2(0.,-1.);
+    for(int i=0;i<4;i++){
+      vec2 p=st+axial[i]*pixel;
+      float dz=(eyeZ(p)-z)/(.014+z*.006);
+      float w=1./(1.+dz*dz);
+      amount+=w;
+      ao+=w*textureLod(aoMap,p,0.).r;
     }
   }
   #endif
@@ -193,12 +195,12 @@ void main(){
       float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
       vec3 reflected=vec3(0.);
       vec2 basis=vec2(cos(6.283*grain),sin(6.283*grain));
-      for(int i=1;i<=9;i++){
-        vec2 ox=basis*vec2(.0049,.015)*sqrt(float(i)/9.)*(1.324-.845*film);
+      for(int i=1;i<=6;i++){
+        vec2 ox=basis*vec2(.0049,.015)*sqrt(float(i)/6.)*(1.324-.845*film);
         reflected+=textureLod(stoneMirror,clamp(uv+ox,.002,.998),0.).rgb;
         basis=mat2(-.73737,.67549,-.67549,-.73737)*basis;
       }
-      rgb=mix(rgb*(1.-.34*film),reflected/9.,(.194+.66*fresnel)*film*film);
+      rgb=mix(rgb*(1.-.34*film),reflected/6.,(.194+.66*fresnel)*film*film);
     }
   }
   rgb*=ao/amount;
@@ -212,16 +214,17 @@ void main(){
   vec2 lens=st-.5;
   rgb*=1.095-.248*dot(lens,lens);
   float lum=dot(rgb,vec3(.2126,.7152,.0722));
-  // Warm direct light, cooler shadow fill. Reduce saturation in the bright
-  // part of the curve so the plaster remains neutral on the sunlit side.
-  rgb=mix(vec3(lum),rgb,1.048-.139*smoothstep(.24,.84,lum));
-  rgb*=mix(vec3(1.025,1.009,1.03),vec3(1.013,1.,.963),smoothstep(.035,.38,lum));
+  // Subtle filmic warmth in sunlit stone/plaster, cooler sky-lit shadow fill.
+  rgb=mix(vec3(lum),rgb,1.06-.14*smoothstep(.26,.85,lum));
+  rgb*=mix(vec3(1.005,1.008,1.045),vec3(1.022,1.002,.955),smoothstep(.03,.36,lum));
   rgb=max(rgb,vec3(0.));
+  // Gently anchor deep shadows for crisp sunlit/shaded photographic contrast
+  // without crushing interior timber details.
   float daylight=(1.-nightLevel)*(1.-rainLevel*.76);
-  rgb*=mix(.89+.152*smoothstep(0.,.163,lum),.871+.225*smoothstep(.002,.195,lum),daylight);
-  vec3 highlight=max(rgb-vec3(.51),vec3(0.));
-  rgb=min(rgb,vec3(.51))+.49*(1.-exp(-highlight/.49));
-  rgb+=vec3(.00148,.00172,.00197);
+  rgb*=mix(.88+.16*smoothstep(0.,.16,lum),.84+.24*smoothstep(.002,.18,lum),daylight);
+  vec3 highlight=max(rgb-vec3(.53),vec3(0.));
+  rgb=min(rgb,vec3(.53))+.47*(1.-exp(-highlight/.47));
+  rgb+=vec3(.0011,.00135,.00165);
   gl_FragColor=vec4(rgb,1.);
   #include <colorspace_fragment>
 }`
@@ -242,12 +245,13 @@ export function contactPass(renderer,camera,water,sun,field) {
     colorSpace:hdr?T.LinearSRGBColorSpace:T.SRGBColorSpace,
     type:hdr?T.HalfFloatType:T.UnsignedByteType,generateMipmaps:false
   })
-  const mask=new T.WebGLRenderTarget(1,1,{depthBuffer:false,format:T.RedFormat})
+  const mask=new T.WebGLRenderTarget(1,1,{depthBuffer:false,format:T.RedFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+  const aoPixel={value:new T.Vector2()}
   const material=(fragmentShader,uniforms)=>new T.ShaderMaterial({
     vertexShader:'varying vec2 st; void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader,depthTest:false,depthWrite:false,uniforms
   })
-  const sample=material(occlusion,{pixel,zMap,clipRange,rayScale})
+  const sample=material(occlusion,{pixel:aoPixel,zMap,clipRange,rayScale})
   const blur=()=>new T.WebGLRenderTarget(1,1,{depthBuffer:false,type:hdr?T.HalfFloatType:T.UnsignedByteType})
   const a=blur(),b=blur()
   let last=blur(),next=blur()
@@ -313,7 +317,10 @@ export function contactPass(renderer,camera,water,sun,field) {
     }
     renderer.getDrawingBufferSize(size)
     target.setSize(size.x,size.y)
-    if(!compact)mask.setSize(size.x,size.y)
+    if(!compact){
+      mask.setSize(size.x,size.y)
+      aoPixel.value.set(1/size.x,1/size.y)
+    }
     pixel.value.set(1/size.x,1/size.y)
     const proj=camera.projectionMatrix.elements
     rayScale.value.set(2/proj[0],2/proj[5])

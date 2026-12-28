@@ -90,14 +90,14 @@ const weather=`
       relief=.0011*fleck-.00049*pores+.00048*grit.r;
     #else
       #ifdef GARDEN_PEAK
-        vec3 stoneGrain=vec3(.466+fleck*.05);
+        vec3 stoneGrain=vec3(.50+fleck*.065);
         float water=0.;
-        float humid=1.-smoothstep(.42,.70,vStoneHeight);
+        float humid=1.-smoothstep(.42,.72,vStoneHeight);
         // Long washed channels narrow where two convex ridges meet.
-        vec4 runnel=stoneProjection(mineralField,p*vec3(1.12,.39,1.31),w);
-        float seam=abs(runnel.r-.47+.057*fleck);
-        float weathering=(1.-smoothstep(.018,.059,seam))*smoothstep(.21,.67,coarse.r);
-        float quartz=0.;
+        vec4 runnel=stoneProjection(mineralField,p*vec3(1.18,.41,1.34),w);
+        float seam=abs(runnel.r-.47+.062*fleck);
+        float weathering=(1.-smoothstep(.016,.052,seam))*smoothstep(.19,.64,coarse.r);
+        float quartz=smoothstep(.48,.82,grit.r+.25*coarse.g)*(1.-weathering);
       #else
         vec3 stoneGrain=stoneProjection(stoneScan,p*.72,w).rgb;
         float distanceToPool=vStoneHeight-poolLevel+.146*(coarse.r-.5)+.041*fleck;
@@ -128,26 +128,32 @@ const weather=`
       float joint=scratch*smoothstep(.12,.54,coarse.r+.38*fleck)+weathering*.49;
       float calcite=smoothstep(.49,.83,grit.r+.3*grain)*(.64+.36*coarse.g);
       float brush=.72*stain+.51*gritTone+.7*fleck+.24*max(N.y,0.)+.26*humid+.22*scratch+.084*weathering;
-      float lichen=smoothstep(.26,.46,brush);
-      float moss=smoothstep(.34,.62,brush+.23*coarse.g-.053);
-      vec3 gray=vec3(1.+grain*1.49+fleck*.32+.65*stain+.21*gritTone);
-      gray+=vec3(.31,.30,.26)*(calcite+.71*quartz);
-      gray*=1.-.66*joint-.29*pockets;
-      gray=mix(gray,vec3(.91,1.01,.75)*(.8+grit.r*.36),lichen*.52);
-      gray=mix(gray,vec3(.38,.54,.177)*(.97+fleck*1.23+grain),moss*.89);
-      diffuseColor.rgb*=max(gray,vec3(.18))*mix(vec3(1.),vec3(.51,.594,.507),water);
-      roughnessFactor=mix(clamp(.81+.21*fleck+.071*moss,.64,.97),.39,water*.89);
-      relief=.021*stain+.0064*gritTone+.00142*fleck+.00167*grain-.0049*joint
-        -.00107*pockets+.00061*calcite+.0016*moss;
+      float lichen=smoothstep(.24,.44,brush);
+      float moss=smoothstep(.31,.58,brush+.25*coarse.g-.045);
+      // Warm weathered limestone highlights vs crisp charcoal karst cavities.
+      vec3 gray=vec3(1.03+grain*1.68+fleck*.40+.76*stain+.26*gritTone,
+                     1.00+grain*1.64+fleck*.38+.72*stain+.24*gritTone,
+                     0.94+grain*1.58+fleck*.34+.68*stain+.21*gritTone);
+      gray+=vec3(.36,.34,.28)*(calcite+.78*quartz);
+      gray*=1.-.78*joint-.38*pockets;
+      // Darken undercuts and crevices to replace soft "clay" look with karst depth.
+      float cavity=smoothstep(.05,.65,-N.y)*smoothstep(.15,.75,1.-coarse.r);
+      gray*=1.-.32*cavity;
+      gray=mix(gray,vec3(.86,.95,.70)*(.78+grit.r*.38),lichen*.58);
+      gray=mix(gray,vec3(.31,.48,.145)*(.95+fleck*1.25+grain),moss*.90);
+      diffuseColor.rgb*=max(gray,vec3(.13))*mix(vec3(1.),vec3(.44,.52,.43),water);
+      roughnessFactor=mix(clamp(.84+.18*fleck+.06*moss,.62,.98),.28,water*.92);
+      relief=.028*stain+.0088*gritTone+.0019*fleck+.0022*grain-.0072*joint
+        -.0016*pockets+.00085*calcite+.0019*moss;
       #ifdef GARDEN_PEAK
-        relief*=.62;
+        relief*=.86;
       #endif
     #endif
     vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
     vec3 u=cross(dy,normal),v=cross(normal,dx);
     float det=dot(u,dx);
     vec3 slope=(u*dFdx(relief)+v*dFdy(relief))*sign(det)/max(abs(det),1.e-9);
-    normal=normalize(normal-slope*min(.94,.54/max(.001,length(slope))));
+    normal=normalize(normal-slope*min(1.35,.82/max(.001,length(slope))));
   }
 `
 

@@ -28,7 +28,7 @@ void main(){
   #ifdef SMALL_VIEW
   const int count=14;
   #else
-  const int count=26;
+  const int count=20;
   #endif
   float stepSize=extent/float(count);
   vec3 delta=dir*stepSize;
@@ -91,13 +91,21 @@ vec3 reconstructAir(float z){
   #else
   float target=min(z/70.,1.);
   float denominator=.008+.115*target;
-  vec3 sum=vec3(0.);
-  float total=.0001;
-  for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){
-    vec2 q=vec2(float(x),float(y));
-    vec4 tap=textureLod(air,st+q*airPixel*.81,0.);
+  // 5-tap cross bilateral upsample preserves volumetric shaft edges while
+  // cutting nearly half the full-screen air reconstruction lookups.
+  vec4 c0=textureLod(air,st,0.);
+  float dc=(c0.a-target)/denominator;
+  float total=max(.0001,exp2(-2.*dc*dc));
+  vec3 sum=total*c0.rgb;
+  vec2 offsets[4];
+  offsets[0]=vec2(-1.,0.);
+  offsets[1]=vec2(1.,0.);
+  offsets[2]=vec2(0.,-1.);
+  offsets[3]=vec2(0.,1.);
+  for(int i=0;i<4;i++){
+    vec4 tap=textureLod(air,st+offsets[i]*airPixel*.81,0.);
     float delta=(tap.a-target)/denominator;
-    float w=exp2(-.83*dot(q,q)-2.*delta*delta);
+    float w=exp2(-.83-2.*delta*delta);
     total+=w;
     sum+=w*tap.rgb;
   }
@@ -107,8 +115,8 @@ vec3 reconstructAir(float z){
 vec3 airlight(vec3 color,float depth){
   vec3 radiance=reconstructAir(depth);
   float wet=rainLevel;
-  float aerosol=min(.48,radiance.b*(.021+.095*wet+.034*sunrise));
-  vec3 haze=mix(vec3(.28,.334,.379),vec3(.029,.043,.075),nightLevel);
+  float aerosol=min(.45,radiance.b*(.012+.092*wet+.032*sunrise));
+  vec3 haze=mix(vec3(.26,.34,.42),vec3(.027,.041,.072),nightLevel);
   haze=mix(haze,vec3(.632,.606,.532),.84*sunrise);
   vec3 beam=mix(vec3(1.,.858,.635),vec3(1.,.806,.478),sunrise);
   vec3 shine=mix(beam,vec3(.978,.531,.258),sunset)*radiance.r*(.064+.067*sunrise+.056*sunset);

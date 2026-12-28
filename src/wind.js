@@ -17,11 +17,15 @@ export const breezeField=`
   uniform float gardenTime,windStrength;
   vec3 gustAt(vec3 p){
     float t=gardenTime;
-    float phi=dot(p.xz,vec2(.465,.341))+p.y*.17;
-    float front=sin(phi+1.36*t)+.33*sin(2.15*phi-2.07*t);
-    float pulse=.77+.16*sin(p.x*.256+t*.44)+.07*cos(p.z*.31+t*.73);
-    vec2 sway=vec2(front,.31*cos(phi-.91*t))*pulse*windStrength;
-    return vec3(sway.x,.06*sway.x*sway.x,sway.y);
+    // Two non-collinear travelling wind fronts + slow swirling eddy prevent
+    // the entire garden from swaying in lockstep.
+    float phi1=dot(p.xz,vec2(.415,.305))+p.y*.16;
+    float phi2=dot(p.xz,vec2(-.28,.49))+p.y*.09;
+    float front=sin(phi1+1.28*t)+.38*sin(phi2-.86*t)+.22*sin(2.15*phi1-1.95*t);
+    float side=.34*cos(phi1-.84*t)+.26*sin(phi2+1.12*t);
+    float eddy=.74+.18*sin(p.x*.23+p.z*.11+t*.39)+.11*cos(p.z*.29-p.x*.14+t*.67);
+    vec2 sway=vec2(front,side)*eddy*windStrength;
+    return vec3(sway.x,.055*dot(sway,sway),sway.y);
   }
 `
 export function bindWind(shader){

@@ -567,7 +567,7 @@ def knee_brace(model,seat,path):
     model.beam([toe+mitre*k-UP*.207 for k in [-.146,.028]],.076,.017,TIMBER)
 
 
-def turned_corner(model,path,extent=.265):
+def turned_corner(model,path,extent=.265,climb_scale=1.0):
     # A mortar fillet, an exposed line of tiles and the projecting timber
     # arm share the same rise so the corner sits on its rafters.
     model.beam([p+UP*.058 for p in path],.101,.062,RIDGE)
@@ -585,7 +585,7 @@ def turned_corner(model,path,extent=.265):
     model.beam([q-UP*.137 for q in underside],.092,.077,TIMBER)
     model.beam([q-UP*.205 for q in underside],.055,.018,WOOD)
     reach=extent*1.19+.025 if model.detailed else extent
-    climb=.50+extent*1.99 if model.detailed else 1.
+    climb=(.50+extent*1.99)*climb_scale if model.detailed else climb_scale
     def end(t):
         return p+direction*(reach*t)+UP*(.092+climb*(.14*t+.216*t*t))
     points=[end(i/8) for i in range(9)]

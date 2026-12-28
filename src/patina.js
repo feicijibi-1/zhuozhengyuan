@@ -16,7 +16,11 @@ const glass=expanded=>`
     float front=max(0.,dot(N.xz,vec2(-.965,-.263)));
     vec2 pane=vec2(vLampWorld.x+vLampWorld.z,vLampWorld.y);
     vec3 waviness=sin(pane.yxy*vec3(6.7,8.2,5.9)+pane.xyx*vec3(2.7,3.1,2.6));
-    N=normalize(N+.0036*waviness);
+    float blue=step(.69,diffuseColor.a);
+    float jadeGlass=step(.25,diffuseColor.a)*(1.-blue)*step(diffuseColor.r+.04,diffuseColor.g);
+    float shell=(step(.34,diffuseColor.a)-blue)*(1.-jadeGlass);
+    float clean=1.-blue-shell-jadeGlass;
+    N=normalize(N+mix(.0095,.0036,shell)*waviness);
     vec3 R=reflect(-V,N);
     float projected=dot(offset,R);
     float travel=sqrt(max(.05,324.-dot(offset,offset)+projected*projected))-projected;
@@ -37,20 +41,20 @@ const glass=expanded=>`
     rafters*=mix(vec3(1.),vec3(.13,.17,.26),darkSky);
     reflection=mix(reflection,rafters,block);
     reflection*=mix(vec3(.29,.26,.23),vec3(1.13),exterior);
+    reflection*=mix(vec3(1.),vec3(.86,.98,.92),jadeGlass*.45);
     reflection*=(1.-.09*rainSky)*(1.-.94*probeFallback*darkSky);
 
-    float blue=step(.69,diffuseColor.a);
-    float shell=step(.34,diffuseColor.a)-blue;
-    float clean=1.-blue-shell;
     float facing=clamp(abs(dot(V,N)),0.,1.);
     float film=rainSky*exterior*front*(.54+.46*waviness.z)*(1.-block);
-    float fresnel=(.065+.015*film+.78*pow(1.-facing,5.))*(1.-.67*shell);
-    float alpha=dot(vec3(clean,shell,blue),vec3(.132,.47,.62))+.033*film;
+    float fresnel=(.088+.022*jadeGlass+.018*film+mix(.80,.85,jadeGlass)*pow(1.-facing,mix(4.5,4.0,jadeGlass)))*(1.-.56*shell);
+    float alpha=dot(vec3(clean,shell,blue),vec3(.138,.46,.60))+.29*jadeGlass+.035*film;
     // Match the dye of the blue-violet lozenges even when the lanterns
     // behind them are glowing. The garden probe replaces the generic HDRI.
     vec3 transmission=reflectedLight.indirectDiffuse+reflectedLight.directDiffuse;
     transmission+=reflectedLight.directSpecular*.54+reflectedLight.indirectSpecular*.11;
-    transmission*=mix(vec3(1.),vec3(.78,1.11,.91),blue);
+    float shellShift=.93+.12*sin(floor(pane.x*2.4)*17.3+floor(pane.y*2.4)*31.7)+.04*waviness.x;
+    transmission*=mix(1.,shellShift,shell);
+    transmission*=mix(vec3(1.),vec3(.68,.92,.96),blue);
     transmission+=totalEmissiveRadiance*mix(vec3(.73,.81,.88),vec3(.173,.29,1.26),blue);
     diffuseColor.a=alpha+fresnel*(1.-alpha);
     outgoingLight=mix(transmission,reflection,fresnel/diffuseColor.a);

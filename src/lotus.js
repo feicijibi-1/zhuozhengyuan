@@ -195,7 +195,7 @@ function membrane(petal) {
         float rim = 1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
         vec3 softSun=mix(directionalLights[0].color,directLight.color,.49);
         ${petal?`
-          outgoingLight+=diffuseColor.rgb*softSun*(.14*back+.034*rim*rim);
+          outgoingLight+=diffuseColor.rgb*softSun*(.095*back+.026*rim*rim);
         `:`
           vec3 eye=normalize(vViewPosition);
           vec3 skyward=mat3(viewMatrix)*vec3(0.,1.,0.);
@@ -353,9 +353,9 @@ function blossom(kind,distant=false) {
   const detailed=!distant&&(kind==='bloom'||kind==='cup')
   const rows=detailed?15:distant?4:6,columns=detailed?10:distant?3:4
   const colors = {
-    petal: [0xc59537,0xffdf9e,0xffecd7,0xffdbd8,0xf6b3bf,0xd84f79],
-    ivory: [0xc99f33,0xffebb4,0xfff6db,0xfffdf7,0xfff5f2,0xf59eaa],
-    shell: [0x58733e,0x87974c,0x91a259,0xb3b068,0xd49779,0xb5476b],
+    petal: [0xc08e36,0xf5d698,0xf6e6d1,0xf4d2cf,0xe4aeb8,0xc05a77],
+    ivory: [0xc49833,0xf6e2ad,0xf8efd5,0xf7f4ee,0xf5ece8,0xe396a2],
+    shell: [0x526b39,0x7d8f47,0x879853,0xa9a662,0xc98f73,0xa94263],
     bud: [0x6b873e,0xbfc479,0xf6ceac,0xf3a1b3,0xe4779f,0xa6235d],
     lily: [0xe6a439,0xffe6a9,0xfff7dc,0xfffbec,0xfaf8f2,0xd6d9e6]
   }

@@ -5,9 +5,10 @@ import * as T from 'three'
 const wide=['panorama','bamboo','ginkgo']
 const apron=['garden','landscape','flower','orchid']
 const tints={
-  clear:[.388,.511,.501,.188],
-  shell:[.815,.739,.586,.36],
-  jade:[.074,.459,.305,.437]
+  clear:[.46,.52,.51,.175],
+  shell:[.82,.76,.62,.36],
+  // Muted antique bottle-green glass (not neon emerald) for Liuting Pavilion.
+  jade:[.17,.33,.27,.38]
 }
 
 function region(label,a,b,aspect){
@@ -47,14 +48,42 @@ export async function loadPanels(){
     texture.colorSpace=T.SRGBColorSpace
     texture.anisotropy=8
     relief=new T.MeshStandardMaterial({name:'屏门与夹堂板',map:texture,bumpMap:texture,
-      bumpScale:.274,roughness:.585,metalness:.029})
+      bumpScale:.31,roughness:.52,metalness:.035})
+    // Add subtle hand-rubbed lacquer sheen and per-bay colour variation so
+    // repeated carved aprons do not look stamped from one flat template.
+    relief.customProgramCacheKey=()=>'garden:lacquer-relief-v1'
+    relief.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 vReliefWorld;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvReliefWorld=(modelMatrix*vec4(transformed,1.)).xyz;'
+      )
+      shader.fragmentShader='varying vec3 vReliefWorld;\n'+shader.fragmentShader.replace(
+        '#include <roughnessmap_fragment>',`
+        #include <roughnessmap_fragment>
+        {
+          float baySeed=fract(sin(dot(floor(vReliefWorld.xz*1.6+.5),vec2(12.9898,78.233)))*43758.5453);
+          float grainVar=sin(vReliefWorld.x*7.1+vReliefWorld.y*11.3+baySeed*6.28318)*.052;
+          float fineStreak=sin(vReliefWorld.x*43.+vReliefWorld.z*43.+baySeed*11.7)*.028;
+          // Subtle hand-rubbed lacquer patina gradient (darker near lower rail & top transom).
+          float heightPatina=mix(.82,1.04,smoothstep(.35,2.2,vReliefWorld.y))*mix(1.,.90,smoothstep(2.4,3.1,vReliefWorld.y));
+          // Deepen carved recesses slightly for stronger relief AO while warming smooth ochre grounds.
+          float lumR=dot(sampledDiffuseColor.rgb,vec3(.299,.587,.114));
+          float recessAO=mix(.68,1.08,smoothstep(.10,.46,lumR));
+          vec3 bayTint=vec3(.95+.08*baySeed,.97+.045*baySeed,1.025-.06*baySeed);
+          diffuseColor.rgb*=bayTint*heightPatina*recessAO*(.91+.16*baySeed+grainVar+fineStreak);
+          // Raised lacquer areas hold a warmer satin sheen than dark recesses.
+          roughnessFactor=clamp(roughnessFactor-smoothstep(.24,.55,lumR)*.18+.07*(baySeed-.5),.26,.78);
+        }
+        `
+      )
+    }
   }
   return {panes,relief}
 }
 
 function rectangles(list,material,glass){
   const positions=[],uv=[],colours=[],index=[]
-  for(const [x,y,z,w,dy,d,height,label,a,b] of list){
+  for(const [idx,[x,y,z,w,dy,d,height,label,a,b]] of list.entries()){
     const offset=positions.length/3
     positions.push(x,y,z, x+w,y+dy,z+d, x+w,y+dy+height,z+d, x,y+height,z)
     index.push(offset,offset+1,offset+2,offset,offset+2,offset+3)
@@ -63,8 +92,20 @@ function rectangles(list,material,glass){
       if(!tint)throw Error('缺少明瓦 '+label)
       for(let j=0;j<4;j++)colours.push(...tint)
     }else{
-      const [s,t,sw,th]=region(label,a,b,Math.hypot(w,d)/height)
-      const u=(s+2.5)/2048,U=(s+sw-2.5)/2048
+      // Rotate through the 6 motifs within the same apron category and
+      // horizontally flip alternate bays so consecutive doors never look stamped.
+      let effA=a
+      let flip=false
+      if(apron.includes(label)){
+        const base=Math.round(a*6)
+        const h=Math.abs(Math.round(x*13.7+z*29.3+idx*7.1))
+        const shifted=(base+h)%6
+        effA=(shifted+.01)/6
+        flip=((idx+Math.floor(h/6))&1)===1
+      }
+      const [s,t,sw,th]=region(label,effA,b,Math.hypot(w,d)/height)
+      const u0=(s+2.5)/2048,u1=(s+sw-2.5)/2048
+      const u=flip?u1:u0,U=flip?u0:u1
       const v=1-(t+th-2.5)/2048,V=1-(t+2.5)/2048
       uv.push(u,v,U,v,U,V,u,V)
     }

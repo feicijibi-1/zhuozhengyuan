@@ -254,7 +254,7 @@ export function floorTiles(geometry,random) {
       const i=Math.floor(cx/size),j=Math.floor(cz/size),key=i*1024+j
       if(!cells.has(key))cells.set(key,{
         tile:Math.floor(random()*16),flip:random()<.5,turn:random()<.5,mirror:random()<.5,
-        warm:random()*.066-.033,light:.86+.26*random()
+        warm:random()*.086-.043,light:.80+.34*random()
       })
       const {tile,flip,turn,mirror,warm,light}=cells.get(key)
       const u=x/size-i,v=z/size-j
