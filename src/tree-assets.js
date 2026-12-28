@@ -146,7 +146,8 @@ export function windMaterial(material,kind) {
         #if NUM_DIR_LIGHTS > 0
           vec3 sunDir=directionalLights[0].direction;
           vec3 toEye=normalize(vViewPosition);
-          float forwardScatter=pow(max(0.,dot(-toEye,sunDir)),3.);
+          float fs=max(0.,dot(-toEye,sunDir));
+          float forwardScatter=fs*fs*fs;
           float backlit=max(.0,-dot(leafSurface,sunDir));
           float diffusion=(.032+.085*backlit+.175*forwardScatter)*(.43+.68*lamina);
           vec3 filteredSun=mix(directionalLights[0].color,directLight.color,.69);
@@ -167,7 +168,8 @@ export function windMaterial(material,kind) {
           ${crown?'glint*=1.+blade*(1.6+2.4*glint);':''}
           reflectedLight.directDiffuse+=directLight.color*vec3(.014,.016,.013)*lamina*glint;
           float upFace=smoothstep(.05,.85,dot(leafSurface,skyward));
-          float cuticle=pow(1.-clamp(abs(dot(leafSurface,toEye)),0.,1.),3.2)*upFace*(.40+.60*lamina);
+          float rim1=1.-clamp(abs(dot(leafSurface,toEye)),0.,1.);
+          float cuticle=rim1*rim1*rim1*upFace*(.40+.60*lamina);
           reflectedLight.indirectDiffuse+=vec3(.075,.092,.108)*cuticle*(.45+.55*max(0.,dot(leafSurface,sunDir)))*directLight.color;
         #endif
       `)

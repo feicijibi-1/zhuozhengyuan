@@ -39,8 +39,8 @@ void main(){
   float scale=min(.92,.18+z*.115);
   float reach=min(105.,scale/footprint);
   float occ=0.;
-  for(int k=0;k<16;k++){
-    float f=(float(k)+.5)/16.;
+  for(int k=0;k<8;k++){
+    float f=(float(k)+.5)/8.;
     float radius=1.6+reach*f*f;
     vec2 offset=floor(direction*radius+.5)*pixel;
     direction=turn*direction;
@@ -49,7 +49,7 @@ void main(){
     float vertical=(dot(delta,N)-max(.0013,footprint*.27))*inversesqrt(d2);
     occ+=max(0.,vertical-.063)*max(0.,1.-d2/(scale*scale));
   }
-  float ao=max(.34,1.-.1305*occ*(1.-smoothstep(26.,48.,z)));
+  float ao=max(.34,1.-.261*occ*(1.-smoothstep(26.,48.,z)));
   gl_FragColor=vec4(vec3(ao),1.);
 }`
 
@@ -160,15 +160,17 @@ void main(){
   float ao=textureLod(aoMap,st,0.).r*2.;
   float amount=2.;
   if(z<48.){
-    for(int x=-1;x<=1;x++){
-      for(int y=-1;y<=1;y++){
-        if(x==0&&y==0)continue;
-        vec2 p=st+vec2(float(x),float(y))*pixel;
-        float dz=(eyeZ(p)-z)/(.014+z*.006);
-        float w=1./(1.+dz*dz);
-        amount+=w;
-        ao+=w*textureLod(aoMap,p,0.).r;
-      }
+    vec2 axial[4];
+    axial[0]=vec2(1.,0.);
+    axial[1]=vec2(-1.,0.);
+    axial[2]=vec2(0.,1.);
+    axial[3]=vec2(0.,-1.);
+    for(int i=0;i<4;i++){
+      vec2 p=st+axial[i]*pixel;
+      float dz=(eyeZ(p)-z)/(.014+z*.006);
+      float w=1./(1.+dz*dz);
+      amount+=w;
+      ao+=w*textureLod(aoMap,p,0.).r;
     }
   }
   #endif
@@ -193,12 +195,12 @@ void main(){
       float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
       vec3 reflected=vec3(0.);
       vec2 basis=vec2(cos(6.283*grain),sin(6.283*grain));
-      for(int i=1;i<=9;i++){
-        vec2 ox=basis*vec2(.0049,.015)*sqrt(float(i)/9.)*(1.324-.845*film);
+      for(int i=1;i<=6;i++){
+        vec2 ox=basis*vec2(.0049,.015)*sqrt(float(i)/6.)*(1.324-.845*film);
         reflected+=textureLod(stoneMirror,clamp(uv+ox,.002,.998),0.).rgb;
         basis=mat2(-.73737,.67549,-.67549,-.73737)*basis;
       }
-      rgb=mix(rgb*(1.-.34*film),reflected/9.,(.194+.66*fresnel)*film*film);
+      rgb=mix(rgb*(1.-.34*film),reflected/6.,(.194+.66*fresnel)*film*film);
     }
   }
   rgb*=ao/amount;

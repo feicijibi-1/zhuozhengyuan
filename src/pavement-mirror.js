@@ -6,7 +6,7 @@ import {Water} from 'three/addons/objects/Water.js'
 // This helper is never drawn. It shares the scene, sun map and materials.
 export function pavementMirror(pond,compact){
   const plane=new Water(new T.PlaneGeometry(1,1),{
-    textureWidth:compact?432:640,textureHeight:compact?288:428
+    textureWidth:compact?432:576,textureHeight:compact?288:384
   })
   plane.rotation.x=-Math.PI/2
   const u=plane.material.uniforms

@@ -121,34 +121,45 @@ void main(){
   vec2 wind=vec2(.0041,.0031)*t;
   vec2 plane=ray.xz/(.175+v);
   vec2 path=plane+wind;
-  float cloudiness=wisps(path*vec2(1.52,3.81)+3.17,t);
-  float wispy=wisps(path*vec2(4.1,12.5)+cloudiness*3.8+wind*.58,t);
-  float filaments=smoothstep(.4,.745,cloudiness*.49+wispy*.51);
+  float filaments=0.;
+  vec3 day=vec3(0.);
+  if(rain<.999||night>.001){
+    float cloudiness=wisps(path*vec2(1.52,3.81)+3.17,t);
+    float wispy=wisps(path*vec2(4.1,12.5)+cloudiness*3.8+wind*.58,t);
+    filaments=smoothstep(.4,.745,cloudiness*.49+wispy*.51);
+  }
   vec3 d=advect(ray,sunPosition,drift);
   vec3 sky=lookupSky(d,yaw);
   float lum=dot(sky,vec3(.2126,.7152,.0722));
-  vec3 day=mix(sky,vec3(lum),.27)*vec3(1.74,2.04,2.12);
-  day=day/(1.+day*.498);
   float bank=smoothstep(.32,.88,lum);
-  float sun=max(0.,dot(ray,sunPosition));
-  day=mix(day,vec3(.71,.79,.825),filaments*(.035+.121*(1.-bank)));
-  day+=vec3(1.,.889,.714)*(.219*pow(sun,95.)+clearSun*2.*pow(sun,2240.));
-  float warmth=morning+evening;
-  if(warmth>.001){
-    vec3 ambient=vec3(0.);
-    if(morning>.0001)ambient+=morning*lowSun(ray,v,riseDirection,0.,drift,filaments);
-    if(evening>.0001)ambient+=evening*lowSun(ray,v,setDirection,1.,drift,filaments);
-    day=day*(1.-min(1.,warmth))+ambient/max(1.,warmth);
+  if(rain<.999){
+    day=mix(sky,vec3(lum),.27)*vec3(1.74,2.04,2.12);
+    day=day/(1.+day*.498);
+    float sun=max(0.,dot(ray,sunPosition));
+    day=mix(day,vec3(.71,.79,.825),filaments*(.035+.121*(1.-bank)));
+    day+=vec3(1.,.889,.714)*(.219*pow(sun,95.)+clearSun*2.*pow(sun,2240.));
+    float warmth=morning+evening;
+    if(warmth>.001){
+      vec3 ambient=vec3(0.);
+      if(morning>.0001)ambient+=morning*lowSun(ray,v,riseDirection,0.,drift,filaments);
+      if(evening>.0001)ambient+=evening*lowSun(ray,v,setDirection,1.,drift,filaments);
+      day=day*(1.-min(1.,warmth))+ambient/max(1.,warmth);
+    }
   }
   // Soften overcast stratus layers for rainy/storm skies so clouds read as
   // misty Jiangnan cover rather than combed diagonal cirrus streaks.
-  float stratusA=wisps(path*vec2(1.45,1.95)+3.17,t);
-  float stratusB=wisps(path*vec2(2.6,3.1)+stratusA*1.35+wind*.45,t);
-  float overcast=clamp(.62*stratusA+.38*stratusB,0.,1.);
-  vec3 wet=mix(vec3(.232,.284,.336),vec3(.705,.746,.784),
-               clamp(.28*lum/(.47+lum)+.84*overcast,0.,1.));
-  vec3 color=mix(day,wet,rain);
+  float stratusB=0.;
+  vec3 color=day;
+  if(rain>.001){
+    float stratusA=wisps(path*vec2(1.45,1.95)+3.17,t);
+    stratusB=wisps(path*vec2(2.6,3.1)+stratusA*1.35+wind*.45,t);
+    float overcast=clamp(.62*stratusA+.38*stratusB,0.,1.);
+    vec3 wet=mix(vec3(.232,.284,.336),vec3(.705,.746,.784),
+                 clamp(.28*lum/(.47+lum)+.84*overcast,0.,1.));
+    color=mix(day,wet,rain);
+  }
   if(night>.001)color=mix(color,nightSky(ray,v,mix(filaments,stratusB*.55,rain),bank),night);
+  float warmth=morning+evening;
   color=mix(horizon,color,smoothstep(0.,mix(.22,.097,warmth),v));
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
@@ -473,7 +484,7 @@ export function atmosphere(scene,camera,renderer,lamps,hdr,pond,roofMap,fields){
     if(view===camera&&!seesPond(view))return
     const {time,night,rain}=u
     if(!dirtySky&&lastView.equals(view.matrixWorld)&&lastProjection.equals(view.projectionMatrix)&&
-       lastNight===night.value&&lastRain===rain.value&&time.value-lastReflection<(rain.value?.086:.135))return
+       lastNight===night.value&&lastRain===rain.value&&time.value-lastReflection<(rain.value?.11:.16))return
     dirtySky=false
     lastView.copy(view.matrixWorld)
     lastProjection.copy(view.projectionMatrix)
